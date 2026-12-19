@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../context/DataContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 import Modal from '../components/Modal.jsx';
+import { BASE as API_BASE } from '../api/client.js';
 
 const TABS = [
   ['privacy', 'Privacy Center'],
@@ -37,6 +38,7 @@ export default function Settings() {
 
 function PrivacyPanel() {
   const { transactions, imports, rules, resetAllData } = useData();
+  const toast = useToast();
 
   return (
     <div>
@@ -57,10 +59,13 @@ function PrivacyPanel() {
       <div className="card">
         <div className="card-title">Danger zone</div>
         <div className="flex gap-2.5 flex-wrap">
-          <button className="btn btn-danger" onClick={() => {
-            if (confirm('This will permanently delete ALL Money Rescue data — transactions, budgets, goals, net worth, everything (categories and rules will reset to defaults). Continue?')) {
-              resetAllData();
+          <button className="btn btn-danger" onClick={async () => {
+            if (!confirm('This will permanently delete ALL Money Rescue data — transactions, budgets, goals, net worth, everything (categories and rules will reset to defaults). Continue?')) return;
+            try {
+              await resetAllData();
               toast('All data has been reset.');
+            } catch (e) {
+              toast(e.message || 'Could not reset your data. Nothing was changed.');
             }
           }}>Reset entire account</button>
         </div>
@@ -109,12 +114,18 @@ function RulesPanel() {
 
 function CategoriesPanel() {
   const { categories, transactions, addCategory, deleteCategory } = useData();
+  const toast = useToast();
   const [name, setName] = useState('');
+  const add = async () => {
+    if (!name.trim()) return;
+    try { await addCategory(name.trim()); setName(''); } catch (e) { toast(e.message || 'Could not add category.'); }
+  };
   return (
     <div className="card">
       <div className="card-title">Custom Categories</div>
       <div className="flex gap-2 flex-wrap mb-3.5">
         {categories.map(c => {
+          if (c === 'Other') return <div key={c} className="px-3 py-1.5 rounded-full border border-border text-[12.5px] text-muted">{c}</div>;
           const inUse = transactions.some(t => t.category === c);
           return (
             <div key={c} className="px-3 py-1.5 rounded-full border border-border text-[12.5px] text-muted">
@@ -131,8 +142,8 @@ function CategoriesPanel() {
         })}
       </div>
       <div className="flex gap-2">
-        <input className="field-input" placeholder="New category name" value={name} onChange={e => setName(e.target.value)} />
-        <button className="btn" onClick={() => { if (name.trim()) { addCategory(name.trim()); setName(''); } }}>Add</button>
+        <input className="field-input" placeholder="New category name" value={name} onChange={e => setName(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }} />
+        <button className="btn" onClick={add}>Add</button>
       </div>
     </div>
   );
@@ -147,12 +158,16 @@ function BackupPanel() {
 
   const exportAll = async () => {
     try {
-      const base = import.meta.env.VITE_API_BASE || 'http://localhost:4000/api';
-      const res = await fetch(base + '/backup/export', { credentials: 'include' });
+      // Use the same API address as the rest of the app (this used to be hard-coded to
+      // localhost, so Export was broken on the deployed site).
+      const res = await fetch(API_BASE + '/backup/export', { credentials: 'include' });
+      if (!res.ok) throw new Error(`Export failed (${res.status})`);
       const data = await res.json();
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'money-rescue-backup.json'; a.click();
+      const url = URL.createObjectURL(blob);
+      a.href = url; a.download = `money-rescue-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
       toast('Could not export data right now.');
     }

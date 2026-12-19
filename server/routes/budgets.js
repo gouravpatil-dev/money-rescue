@@ -1,5 +1,5 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, toNumber } = require('../db');
 
 const router = express.Router();
 
@@ -12,8 +12,8 @@ router.get('/', (req, res) => {
 });
 
 router.put('/category/:category', (req, res) => {
-  const category = decodeURIComponent(req.params.category);
-  const { limit } = req.body || {};
+  const category = req.params.category;
+  const limit = toNumber(req.body?.limit);
   if (!limit || limit <= 0) {
     db.prepare('DELETE FROM budgets WHERE user_id = ? AND category = ?').run(req.session.userId, category);
     return res.json({ ok: true, removed: true });
@@ -24,14 +24,14 @@ router.put('/category/:category', (req, res) => {
 });
 
 router.delete('/category/:category', (req, res) => {
-  const category = decodeURIComponent(req.params.category);
+  const category = req.params.category;
   db.prepare('DELETE FROM budgets WHERE user_id = ? AND category = ?').run(req.session.userId, category);
   res.json({ ok: true });
 });
 
 router.put('/overall', (req, res) => {
-  const { amount } = req.body || {};
-  db.prepare('UPDATE settings SET overall_budget = ? WHERE user_id = ?').run(amount || null, req.session.userId);
+  const amount = toNumber(req.body?.amount);
+  db.prepare('UPDATE settings SET overall_budget = ? WHERE user_id = ?').run(amount && amount > 0 ? amount : null, req.session.userId);
   res.json({ ok: true });
 });
 

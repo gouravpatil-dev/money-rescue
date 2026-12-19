@@ -1,9 +1,13 @@
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { classify, guessFlag, guessMerchant } from './classify.js';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+// Serve the PDF worker from our own bundle instead of a third-party CDN: keeps statement
+// parsing working offline, avoids loading code from another site in a finance app, and
+// guarantees the worker version always matches the installed pdfjs-dist version.
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
 
@@ -136,7 +140,9 @@ export function rowsFromXLSX(ab) {
 }
 
 export async function extractPDFText(ab) {
-  const doc = await pdfjsLib.getDocument({ data: ab }).promise;
+  // isEvalSupported: false closes CVE-2024-4367 (a crafted PDF could run JavaScript
+  // through pdf.js font handling in versions before 4.2).
+  const doc = await pdfjsLib.getDocument({ data: ab, isEvalSupported: false }).promise;
   let lines = [];
   let hadText = false;
   for (let p = 1; p <= doc.numPages; p++) {

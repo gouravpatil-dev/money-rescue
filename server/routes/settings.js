@@ -1,5 +1,5 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, toNumber } = require('../db');
 
 const router = express.Router();
 
@@ -13,7 +13,8 @@ router.get('/', (req, res) => {
 });
 
 router.put('/', (req, res) => {
-  const { aiEnabled, monthlyIncomeEstimate } = req.body || {};
+  const { aiEnabled } = req.body || {};
+  const monthlyIncomeEstimate = req.body?.monthlyIncomeEstimate === undefined ? undefined : toNumber(req.body.monthlyIncomeEstimate);
   const existing = db.prepare('SELECT * FROM settings WHERE user_id = ?').get(req.session.userId);
   if (!existing) {
     db.prepare('INSERT INTO settings (user_id, ai_enabled, monthly_income_estimate) VALUES (?, ?, ?)')

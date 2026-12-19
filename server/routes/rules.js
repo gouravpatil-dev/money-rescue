@@ -1,9 +1,9 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, newId: makeId, toNumber } = require('../db');
 
 const router = express.Router();
 
-function newId() { return 'r' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+const newId = () => makeId('r');
 
 router.get('/', (req, res) => {
   const rows = db.prepare('SELECT * FROM rules WHERE user_id = ? ORDER BY priority DESC').all(req.session.userId);
@@ -11,17 +11,19 @@ router.get('/', (req, res) => {
 });
 
 router.post('/', (req, res) => {
-  const { pattern, category, priority } = req.body || {};
+  const { pattern, category } = req.body || {};
+  const priority = Math.round(toNumber(req.body?.priority) || 3);
   const id = newId();
   db.prepare('INSERT INTO rules (id, user_id, pattern, category, priority, enabled) VALUES (?, ?, ?, ?, ?, 1)')
-    .run(id, req.session.userId, pattern || '', category || 'Other', priority || 3);
-  res.status(201).json({ id, pattern: pattern || '', category: category || 'Other', priority: priority || 3, enabled: true });
+    .run(id, req.session.userId, String(pattern || ''), String(category || 'Other'), priority);
+  res.status(201).json({ id, pattern: String(pattern || ''), category: String(category || 'Other'), priority, enabled: true });
 });
 
 router.put('/:id', (req, res) => {
   const existing = db.prepare('SELECT * FROM rules WHERE id = ? AND user_id = ?').get(req.params.id, req.session.userId);
   if (!existing) return res.status(404).json({ error: 'Rule not found.' });
-  const { pattern, category, priority, enabled } = req.body || {};
+  const { pattern, category, enabled } = req.body || {};
+  const priority = req.body?.priority !== undefined ? Math.round(toNumber(req.body.priority) || 1) : undefined;
   db.prepare('UPDATE rules SET pattern=?, category=?, priority=?, enabled=? WHERE id=? AND user_id=?')
     .run(
       pattern ?? existing.pattern, category ?? existing.category,

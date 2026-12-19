@@ -1,5 +1,5 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, newId, toNumber } = require('../db');
 
 const router = express.Router();
 
@@ -47,9 +47,10 @@ router.post('/reset', (req, res) => {
 
 // Restore a full backup (as produced by GET /export) into the current account.
 // This replaces all of the current account's data — it does not merge. IDs from the
-// backup are reused where present so cross-references (e.g. a transaction's importId)
-// stay intact, but user_id is always overridden to the current session's user, so a
-// backup can safely be restored into a different account than the one it came from.
+// backup are replaced with fresh ones (IDs are primary keys shared by every account,
+// so reusing them would fail if the same backup is restored into a second account, or
+// the original rows still exist). Import references are remapped so each transaction
+// still points at its import. user_id is always the current session's user.
 router.post('/restore', (req, res) => {
   const uid = req.session.userId;
   const backup = req.body;
@@ -58,8 +59,7 @@ router.post('/restore', (req, res) => {
     return res.status(400).json({ error: 'This does not look like a valid Money Rescue backup file.' });
   }
 
-  const { seedDefaultsForUser } = require('../db');
-
+  let restoredTransactions = 0;
   const run = db.transaction(() => {
     // Wipe current data first (mirrors /reset), but do NOT reseed defaults —
     // the backup supplies its own categories and rules.
@@ -85,15 +85,18 @@ router.post('/restore', (req, res) => {
     // Rules
     const insertRule = db.prepare('INSERT INTO rules (id, user_id, pattern, category, priority, enabled) VALUES (?, ?, ?, ?, ?, ?)');
     (backup.rules || []).forEach(r => {
-      if (!r || !r.id) return;
-      insertRule.run(r.id, uid, r.pattern || '', r.category || 'Other', r.priority ?? 3, r.enabled ? 1 : 0);
+      if (!r) return;
+      insertRule.run(newId('r'), uid, r.pattern || '', r.category || 'Other', r.priority ?? 3, r.enabled ? 1 : 0);
     });
 
     // Imports (insert before transactions so import_id references make sense, though not FK-enforced)
     const insertImport = db.prepare('INSERT INTO imports (id, user_id, file_name, date, period_start, period_end, count, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    const importIds = new Map();
     (backup.imports || []).forEach(im => {
       if (!im || !im.id) return;
-      insertImport.run(im.id, uid, im.file_name || im.fileName || '', im.date || null, im.period_start || im.periodStart || null, im.period_end || im.periodEnd || null, im.count || 0, im.status || 'Imported');
+      const id = newId('imp');
+      importIds.set(im.id, id);
+      insertImport.run(id, uid, im.file_name || im.fileName || '', im.date || null, im.period_start || im.periodStart || null, im.period_end || im.periodEnd || null, im.count || 0, im.status || 'Imported');
     });
 
     // Transactions
@@ -101,41 +104,45 @@ router.post('/restore', (req, res) => {
       (id, user_id, date, description, merchant, amount, type, category, confidence, flag, account, tags, notes, recurring, source, import_id)
       VALUES (@id, @user_id, @date, @description, @merchant, @amount, @type, @category, @confidence, @flag, @account, @tags, @notes, @recurring, @source, @import_id)`);
     backup.transactions.forEach(t => {
-      if (!t || !t.id || !t.date) return;
+      if (!t || !t.date) return;
+      const oldImportId = t.import_id || t.importId || null;
+      restoredTransactions++;
       insertTx.run({
-        id: t.id, user_id: uid, date: t.date, description: t.description || '',
+        id: newId('tx'), user_id: uid, date: t.date, description: t.description || '',
         merchant: t.merchant || '', amount: Number(t.amount) || 0, type: t.type || 'debit',
         category: t.category || 'Other', confidence: t.confidence ?? 100, flag: t.flag || null,
         account: t.account || '', tags: JSON.stringify(Array.isArray(t.tags) ? t.tags : []),
         notes: t.notes || '', recurring: t.recurring ? 1 : 0, source: t.source || 'restore',
-        import_id: t.import_id || t.importId || null,
+        import_id: oldImportId ? (importIds.get(oldImportId) || null) : null,
       });
     });
 
     // Budgets
-    const insertBudget = db.prepare('INSERT INTO budgets (user_id, category, limit_amount) VALUES (?, ?, ?)');
+    const insertBudget = db.prepare('INSERT OR REPLACE INTO budgets (user_id, category, limit_amount) VALUES (?, ?, ?)');
     (backup.budgets || []).forEach(b => {
       if (!b || !b.category) return;
-      insertBudget.run(uid, b.category, b.limit_amount ?? b.limit ?? 0);
+      const limit = toNumber(b.limit_amount ?? b.limit);
+      if (!limit || limit <= 0) return;
+      insertBudget.run(uid, b.category, limit);
     });
 
     // Goals
     const insertGoal = db.prepare('INSERT INTO goals (id, user_id, name, target, current, deadline, priority) VALUES (?, ?, ?, ?, ?, ?, ?)');
     (backup.goals || []).forEach(g => {
-      if (!g || !g.id) return;
-      insertGoal.run(g.id, uid, g.name || '', g.target || 0, g.current || 0, g.deadline || null, g.priority || 'medium');
+      if (!g) return;
+      insertGoal.run(newId('g'), uid, g.name || '', g.target || 0, g.current || 0, g.deadline || null, g.priority || 'medium');
     });
 
     // Net worth
     const insertNW = db.prepare('INSERT INTO networth_items (id, user_id, kind, name, amount) VALUES (?, ?, ?, ?, ?)');
     (backup.networthItems || []).forEach(n => {
-      if (!n || !n.id) return;
-      insertNW.run(n.id, uid, n.kind, n.name || '', n.amount || 0);
+      if (!n || !['asset', 'liability'].includes(n.kind)) return;
+      insertNW.run(newId('n'), uid, n.kind, n.name || '', n.amount || 0);
     });
     const insertSnap = db.prepare('INSERT INTO networth_snapshots (id, user_id, date, total, assets, liabilities) VALUES (?, ?, ?, ?, ?, ?)');
     (backup.networthSnapshots || []).forEach(s => {
-      if (!s || !s.id) return;
-      insertSnap.run(s.id, uid, s.date, s.total || 0, s.assets || 0, s.liabilities || 0);
+      if (!s) return;
+      insertSnap.run(newId('n'), uid, s.date, s.total || 0, s.assets || 0, s.liabilities || 0);
     });
 
     // Settings
@@ -154,7 +161,7 @@ router.post('/restore', (req, res) => {
     return res.status(500).json({ error: 'Restore failed — nothing was changed, your previous data is untouched. Check the backup file, or check the server logs for details.' });
   }
 
-  res.json({ ok: true, restoredTransactions: backup.transactions.length });
+  res.json({ ok: true, restoredTransactions });
 });
 
 module.exports = router;

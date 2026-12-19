@@ -64,8 +64,18 @@ export function monthlySeries(txns) {
   return Object.values(map).sort((a, b) => a.month.localeCompare(b.month));
 }
 
+// Typical gap (in days) between charges → how many times that charge happens per month.
+const RECURRING_FREQUENCIES = [
+  { label: 'Weekly', min: 5, max: 9, perMonth: 52 / 12 },
+  { label: 'Monthly', min: 22, max: 40, perMonth: 1 },
+  { label: 'Quarterly', min: 80, max: 100, perMonth: 1 / 3 },
+  { label: 'Yearly', min: 330, max: 400, perMonth: 1 / 12 },
+];
+
 export function detectRecurring(transactions) {
-  const exp = transactions.filter(t => t.type === 'debit');
+  // Transfers, ATM withdrawals and investments repeat too, but they aren't
+  // subscriptions/bills, so leave them out.
+  const exp = transactions.filter(t => t.type === 'debit' && t.date && !['transfer', 'atm', 'refund', 'investment'].includes(t.flag));
   const byMerchant = {};
   exp.forEach(t => {
     const key = (t.merchant || t.description || '').toLowerCase().trim();
@@ -79,6 +89,7 @@ export function detectRecurring(transactions) {
     list.sort((a, b) => a.date.localeCompare(b.date));
     const amounts = list.map(t => t.amount);
     const avgAmt = sum(amounts) / amounts.length;
+    if (!avgAmt) return;
     const closeAmt = amounts.every(a => Math.abs(a - avgAmt) / avgAmt < 0.25);
     const gaps = [];
     for (let i = 1; i < list.length; i++) {
@@ -86,17 +97,22 @@ export function detectRecurring(transactions) {
       gaps.push((d2 - d1) / (1000 * 3600 * 24));
     }
     const avgGap = gaps.length ? sum(gaps) / gaps.length : 0;
-    const monthly = avgGap > 22 && avgGap < 40;
-    if (closeAmt && (monthly || list.length >= 3)) {
+    // Previously any 3+ similar charges counted as a monthly cost of one charge, so
+    // e.g. ₹20 chai five times a week showed up as "₹20/month". Now the monthly cost
+    // comes from the actual charge frequency, and irregular repeats aren't counted.
+    const freq = RECURRING_FREQUENCIES.find(f => avgGap >= f.min && avgGap <= f.max);
+    if (closeAmt && freq) {
+      const monthlyCost = avgAmt * freq.perMonth;
       recurring.push({
         merchant: list[0].merchant || list[0].description,
-        monthlyCost: avgAmt,
-        annualCost: avgAmt * 12,
+        amount: avgAmt,
+        monthlyCost,
+        annualCost: monthlyCost * 12,
         occurrences: list.length,
         first: list[0].date,
         last: list[list.length - 1].date,
         category: list[list.length - 1].category,
-        frequency: monthly ? 'Monthly' : 'Recurring',
+        frequency: freq.label,
       });
     }
   });
@@ -137,8 +153,9 @@ export function moneyLeakAnalysis(transactions) {
       title: 'Subscription & recurring payment burden',
       detail: `${recurring.length} recurring payment(s) detected totalling ₹${Math.round(subMonthly).toLocaleString('en-IN')}/month (₹${Math.round(subMonthly * 12).toLocaleString('en-IN')}/year).`,
       confidence: burden !== null && burden > 15 ? 'High Confidence' : 'Potential Leak',
-      potentialSaving: subMonthly * 0.3,
-      impact: subMonthly,
+      // Everything in this list is measured over the same 3-month window.
+      potentialSaving: subMonthly * 3 * 0.3,
+      impact: subMonthly * 3,
     });
     scoreFactors.push({ label: 'Recurring/subscription load', weight: Math.min(30, subMonthly / 500) });
   }
@@ -193,15 +210,20 @@ export function cashFlowForecast(transactions, months = 3) {
   return { ...avg, forecast };
 }
 
-export function financialHealth(transactions, budgets = {}, goals = [], netWorth = {}) {
+export function financialHealth(transactions, budgets = {}, goals = []) {
   const avg = monthlyAverages(transactions, 6);
   const income = avg.income || 0;
   const expense = avg.expense || 0;
   const savingsRate = income > 0 ? ((income - expense) / income) * 100 : null;
-  const cats = categoryBreakdown(transactions);
+  // Budgets are monthly limits, so compare them with the average monthly spend over the
+  // same recent months (this used to compare against all-time totals, so almost every
+  // budget looked "blown" once a few months of data were imported).
+  const recentMonths = new Set(avg.series.map(m => m.month));
+  const cats = categoryBreakdown(transactions.filter(t => t.date && recentMonths.has(monthKey(t.date))));
+  const monthsCount = Math.max(1, avg.months);
   const budgetEntries = Object.entries(budgets || {});
   const budgetChecks = budgetEntries.map(([category, limit]) => {
-    const spend = cats.find(c => c.category === category)?.total || 0;
+    const spend = (cats.find(c => c.category === category)?.total || 0) / monthsCount;
     return { category, limit, spend };
   });
   const budgetScore = budgetChecks.length
