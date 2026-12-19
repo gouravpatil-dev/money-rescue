@@ -11,7 +11,7 @@ export default function MonthlyReview() {
   if (series.length < 2) {
     return (
       <div>
-        <div className="text-[22px] font-bold tracking-tight mb-6">Monthly Review</div>
+        <div className="page-title mb-6">Monthly Review</div>
         <div className="empty-state">
           <h4 className="text-text text-[15px] font-bold mb-1.5">Not enough history yet</h4>
           <p className="text-sm">Import at least two months of statements to see what changed month over month.</p>
@@ -41,7 +41,7 @@ export default function MonthlyReview() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Monthly Review</div>
+        <div className="page-title">Monthly Review</div>
         <div className="text-muted text-[13px] mt-0.5">{monthLabel(cur.month)} vs {monthLabel(prev.month)}</div>
       </div>
 

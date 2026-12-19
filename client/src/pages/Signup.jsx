@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import Logo from '../components/Logo.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 export default function Signup() {
   const { user, signup, loading } = useAuth();
@@ -28,14 +30,13 @@ export default function Signup() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
+    <div className="min-h-screen flex items-center justify-center p-6 relative">
+      <div className="absolute top-5 right-5 w-[180px]"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
-        <div className="flex items-center gap-2.5 mb-8 justify-center">
-          <div className="w-9 h-9 rounded-[10px] bg-gradient-to-br from-accent to-accent2 flex items-center justify-center font-bold text-bg text-lg">₹</div>
-          <div className="font-bold text-lg">Money Rescue</div>
-        </div>
-        <div className="card">
-          <h1 className="text-lg font-bold mb-1">Create your account</h1>
+        <div className="flex justify-center mb-3"><Logo size="lg" /></div>
+        <p className="text-center text-[13px] text-muted mb-7">A calm, private place to get your money back on track.</p>
+        <div className="card p-6">
+          <h1 className="font-display text-[22px] font-semibold mb-1">Create your account</h1>
           <p className="text-sm text-muted mb-5">Each family member should sign up separately — your data stays private to your own account.</p>
           <form onSubmit={submit}>
             <div className="mb-3">

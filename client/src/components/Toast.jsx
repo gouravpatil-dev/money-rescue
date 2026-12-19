@@ -14,7 +14,7 @@ export function ToastProvider({ children }) {
       {children}
       <div className="fixed bottom-5 right-5 z-[200] flex flex-col gap-2 items-end">
         {toasts.map(t => (
-          <div key={t.id} className="bg-card border border-border px-4 py-3 rounded-xl text-sm shadow-2xl">{t.msg}</div>
+          <div key={t.id} className="bg-text text-bg px-4 py-3 rounded-lg text-sm shadow-pop">{t.msg}</div>
         ))}
       </div>
     </ToastContext.Provider>

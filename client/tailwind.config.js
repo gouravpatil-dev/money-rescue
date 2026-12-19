@@ -1,25 +1,43 @@
 /** @type {import('tailwindcss').Config} */
+// Colours are CSS variables (see src/index.css) so every class switches with light/dark mode.
+// The reasoning behind the palette is in src/lib/palette.js.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Public Sans Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Source Serif 4 Variable"', 'Georgia', 'serif'],
+      },
       colors: {
-        bg: '#0A0A12',
-        bgElevated: '#111120',
-        card: '#15152A',
-        cardHover: '#1B1B33',
-        border: '#26264A',
-        text: '#EDEDF7',
-        muted: '#8E8EB0',
-        muted2: '#63637F',
-        accent: '#8B6CFF',
-        accent2: '#5CE1C6',
-        good: '#4ADE9A',
-        warn: '#F5B84F',
-        bad: '#FF6B7A',
+        bg: v('bg'),
+        bgElevated: v('bg-elevated'),
+        surfaceSunk: v('surface-sunk'),
+        card: v('card'),
+        cardHover: v('card-hover'),
+        border: v('border'),
+        borderStrong: v('border-strong'),
+        text: v('text'),
+        muted: v('muted'),
+        muted2: v('muted2'),
+        accent: v('accent'),
+        accentHover: v('accent-hover'),
+        onAccent: v('on-accent'),
+        accent2: v('accent2'),
+        good: v('good'),
+        warn: v('warn'),
+        bad: v('bad'),
+        overlay: v('overlay'),
+      },
+      boxShadow: {
+        soft: 'var(--shadow-soft)',
+        pop: 'var(--shadow-pop)',
       },
       borderRadius: {
-        xl2: '16px',
+        xl2: '12px',
       },
     },
   },

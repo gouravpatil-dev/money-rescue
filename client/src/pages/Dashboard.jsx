@@ -9,9 +9,10 @@ import {
   monthlySeries, estimateMonthlyIncome, estimateMonthlyExpense, detectRecurring,
 } from '../lib/analysis.js';
 
-const PALETTE = ['#8B6CFF', '#5CE1C6', '#F5B84F', '#FF6B7A', '#7FA9FF', '#E28CFF', '#4ADE9A', '#FFB3C6', '#A0A0D0', '#6FE0C0', '#D0A0FF'];
+import { usePalette } from '../context/ThemeContext.jsx';
 
 export default function Dashboard() {
+  const { COLORS } = usePalette();
   const { transactions, netWorth, loading } = useData();
 
   if (loading) return <div className="text-muted">Loading…</div>;
@@ -104,8 +105,8 @@ export default function Dashboard() {
             <GroupedBarChart
               labels={series.map(s => monthLabel(s.month))}
               datasets={[
-                { label: 'Spending', data: series.map(s => s.expense), backgroundColor: '#8B6CFF' },
-                { label: 'Income', data: series.map(s => s.income), backgroundColor: '#5CE1C6' },
+                { label: 'Spending', data: series.map(s => s.expense), backgroundColor: COLORS.slate },
+                { label: 'Income', data: series.map(s => s.income), backgroundColor: COLORS.evergreen },
               ]}
             />
           ) : <div className="empty-state py-5"><p>Import more than one month of data to see trends.</p></div>}
@@ -124,7 +125,7 @@ function Header() {
   return (
     <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
       <div>
-        <div className="text-[22px] font-bold tracking-tight">Dashboard</div>
+        <div className="page-title">Dashboard</div>
         <div className="text-muted text-[13px] mt-0.5">Your money, at a glance.</div>
       </div>
       <div className="flex gap-2"><Link to="/rescue" className="btn">View rescue plan</Link><Link to="/upload" className="btn btn-primary">+ Add statement</Link></div>
@@ -138,11 +139,12 @@ function monthLabel(mk) {
 }
 
 function MoneyMap({ cats, income }) {
+  const { COLORS, PALETTE } = usePalette();
   if (!cats.length) return <div className="empty-state py-5"><p>Money Map will appear once you have categorized transactions.</p></div>;
   const max = Math.max(income || 0, sum(cats, c => c.total));
   return (
     <div>
-      {income ? <MapRow label="Income" value={income} pct={income / max * 100} color="#4ADE9A" /> : null}
+      {income ? <MapRow label="Income" value={income} pct={income / max * 100} color={COLORS.good} /> : null}
       {cats.map((c, i) => (
         <MapRow key={c.category} label={c.category} value={c.total} pct={c.total / max * 100} color={PALETTE[i % PALETTE.length]} />
       ))}

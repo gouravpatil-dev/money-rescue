@@ -113,7 +113,7 @@ export default function RescuePlan() {
 }
 
 function Header() {
-  return <div className="flex items-center justify-between mb-6 flex-wrap gap-3"><div><div className="text-[22px] font-bold tracking-tight">Money Rescue Plan</div><div className="text-muted text-[13px] mt-0.5">Turn your transaction history into concrete next steps.</div></div><Link to="/upload" className="btn btn-primary">+ Add statement</Link></div>;
+  return <div className="flex items-center justify-between mb-6 flex-wrap gap-3"><div><div className="page-title">Money Rescue Plan</div><div className="text-muted text-[13px] mt-0.5">Turn your transaction history into concrete next steps.</div></div><Link to="/upload" className="btn btn-primary">+ Add statement</Link></div>;
 }
 
 function MiniStat({ label, value, good, bad }) {

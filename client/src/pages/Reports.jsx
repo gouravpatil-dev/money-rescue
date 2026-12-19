@@ -11,7 +11,7 @@ export default function Reports() {
   if (!transactions.length) {
     return (
       <div>
-        <div className="text-[22px] font-bold tracking-tight mb-6">Reports</div>
+        <div className="page-title mb-6">Reports</div>
         <div className="empty-state">
           <h4 className="text-text text-[15px] font-bold mb-1.5">No data yet</h4>
           <p className="text-sm mb-4">Upload a statement to generate your Money Rescue Plan.</p>
@@ -41,7 +41,7 @@ export default function Reports() {
     <div id="report-content">
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Money Rescue Plan</div>
+          <div className="page-title">Money Rescue Plan</div>
           <div className="text-muted text-[13px] mt-0.5">Your personalized report, generated from actual spending behavior.</div>
         </div>
         <button className="btn" onClick={downloadReport}>Download as text</button>

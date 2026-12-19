@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { usePalette } from '../context/ThemeContext.jsx';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR, fmtINR2 } from '../lib/format.js';
@@ -11,6 +12,7 @@ import {
 const RANGES = [['1m', '1 month'], ['3m', '3 months'], ['6m', '6 months'], ['1y', '1 year'], ['all', 'All time']];
 
 export default function Analysis() {
+  const { COLORS } = usePalette();
   const { transactions, categories, changeCategoryWithMemory, loading } = useData();
   const [range, setRange] = useState('3m');
 
@@ -19,7 +21,7 @@ export default function Analysis() {
   if (!transactions.length) {
     return (
       <div>
-        <div className="text-[22px] font-bold tracking-tight mb-6">Analysis</div>
+        <div className="page-title mb-6">Analysis</div>
         <div className="empty-state">
           <h4 className="text-text text-[15px] font-bold mb-1.5">No data to analyze yet</h4>
           <p className="text-sm mb-4">Upload a statement to see category, merchant and trend analysis.</p>
@@ -46,7 +48,7 @@ export default function Analysis() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Analysis</div>
+        <div className="page-title">Analysis</div>
         <div className="text-muted text-[13px] mt-0.5">Spending, categories, merchants and trends.</div>
       </div>
 
@@ -69,7 +71,7 @@ export default function Analysis() {
         <div className="card">
           <div className="card-title">Category Breakdown</div>
           {cats.length ? (
-            <GroupedBarChart labels={cats.map(c => c.category)} datasets={[{ data: cats.map(c => c.total), backgroundColor: '#8B6CFF' }]} horizontal height={240} />
+            <GroupedBarChart labels={cats.map(c => c.category)} datasets={[{ data: cats.map(c => c.total), backgroundColor: COLORS.slate }]} horizontal height={240} />
           ) : <div className="empty-state py-4"><p>No categorized spending in this period.</p></div>}
         </div>
         <div className="card">

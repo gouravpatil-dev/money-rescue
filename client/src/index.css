@@ -1,41 +1,102 @@
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/source-serif-4';
+
+
+/* Theme colours as "R G B" so Tailwind can add opacity (e.g. bg-accent/10). */
+:root {
+  --bg: 245 243 238;          /* warm paper */
+  --bg-elevated: 236 232 223; /* sidebar */
+  --surface-sunk: 226 221 210;
+  --card: 255 255 255;
+  --card-hover: 249 247 243;
+  --border: 224 218 206;
+  --border-strong: 207 199 184;
+  --text: 29 42 42;           /* green-black ink */
+  --muted: 88 102 95;
+  --muted2: 135 144 138;
+  --accent: 31 90 72;         /* evergreen */
+  --accent-hover: 24 74 59;
+  --on-accent: 255 255 255;
+  --accent2: 169 121 43;      /* brass */
+  --good: 46 116 84;
+  --warn: 168 107 18;         /* ochre */
+  --bad: 168 70 47;           /* terracotta */
+  --overlay: 29 42 42;
+  --shadow-soft: 0 1px 2px rgba(29, 42, 42, 0.05);
+  --shadow-pop: 0 12px 40px rgba(29, 42, 42, 0.18);
+}
+
+/* Dark mode: deep green-charcoal, not pure black, and no glowing neon. Text is a warm
+   off-white so long reading sessions are easy on the eyes. */
+.dark {
+  --bg: 18 23 21;
+  --bg-elevated: 14 19 17;
+  --surface-sunk: 30 38 35;
+  --card: 26 34 31;
+  --card-hover: 31 40 37;
+  --border: 41 52 48;
+  --border-strong: 58 72 66;
+  --text: 232 229 220;
+  --muted: 162 172 166;
+  --muted2: 116 127 121;
+  --accent: 93 174 139;       /* evergreen, lifted so it reads on dark */
+  --accent-hover: 113 190 157;
+  --on-accent: 14 24 20;
+  --accent2: 210 168 92;
+  --good: 108 191 145;
+  --warn: 221 169 74;
+  --bad: 227 138 110;
+  --overlay: 0 0 0;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { -webkit-font-smoothing: antialiased; }
+body {
+  @apply bg-bg text-text;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1, 'lnum' 1; /* numbers line up in columns, like a ledger */
+}
+::selection { background: rgb(var(--accent) / 0.22); }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #26264A; border-radius: 8px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgb(var(--border-strong)); border-radius: 10px; border: 2px solid rgb(var(--bg)); }
 
 @layer components {
-  .card { @apply bg-card border border-border rounded-xl2 p-5; }
-  .stat-card { @apply bg-card border border-border rounded-xl2 p-4 px-5; }
-  .stat-label { @apply text-xs text-muted font-semibold mb-2; }
-  .stat-value { @apply text-2xl font-bold tracking-tight; }
-  .card-title { @apply text-[12.5px] font-bold uppercase tracking-wide text-muted mb-2.5; }
+  .page-title { @apply font-display text-[28px] font-semibold tracking-[-0.01em] text-text leading-tight; }
 
-  .btn { @apply inline-flex items-center gap-2 bg-card border border-border text-text px-4 py-2 rounded-lg text-sm font-semibold hover:bg-cardHover transition; }
-  .btn-primary { @apply bg-accent border-accent text-bg hover:bg-[#9c80ff]; }
-  .btn-ghost { @apply bg-transparent border-transparent text-muted hover:bg-card hover:text-text; }
+  .card { @apply bg-card border border-border rounded-xl2 p-5 shadow-soft; }
+  .stat-card { @apply bg-card border border-border rounded-xl2 p-4 px-5 shadow-soft; }
+  .stat-label { @apply text-[12px] text-muted font-medium mb-1.5; }
+  .stat-value { @apply font-display text-[26px] font-semibold tracking-tight leading-tight; }
+  .card-title { @apply text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted mb-3; }
+
+  .btn { @apply inline-flex items-center gap-2 bg-card border border-border text-text px-4 py-2 rounded-lg text-sm font-medium hover:bg-cardHover hover:border-borderStrong transition disabled:opacity-60; }
+  .btn-primary { @apply bg-accent border-accent text-onAccent hover:bg-accentHover hover:border-accentHover; }
+  .btn-ghost { @apply bg-transparent border-transparent text-muted hover:bg-bgElevated hover:text-text; }
   .btn-danger { @apply text-bad; }
   .btn-sm { @apply px-2.5 py-1.5 text-xs rounded-md; }
 
-  .field-input { @apply bg-bgElevated border border-border text-text px-3 py-2 rounded-lg text-sm w-full focus:outline-none focus:border-accent; }
-  .field-label { @apply text-xs text-muted font-semibold mb-1.5 block; }
+  .field-input { @apply bg-card border border-border text-text px-3 py-2 rounded-lg text-sm w-full placeholder:text-muted2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15; }
+  .field-label { @apply text-xs text-muted font-medium mb-1.5 block; }
 
-  .pill { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold; }
-  .pill-cat { @apply bg-accent/10 text-accent; }
+  .pill { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11.5px] font-medium; }
+  .pill-cat { @apply bg-accent/[0.08] text-accent; }
   .pill-good { @apply bg-good/10 text-good; }
   .pill-warn { @apply bg-warn/10 text-warn; }
   .pill-bad { @apply bg-bad/10 text-bad; }
-  .pill-muted { @apply bg-white/5 text-muted; }
+  .pill-muted { @apply bg-bgElevated text-muted; }
 
-  .empty-state { @apply border border-dashed border-border rounded-xl2 p-10 text-center text-muted bg-white/[0.01]; }
+  .empty-state { @apply border border-dashed border-borderStrong rounded-xl2 p-10 text-center text-muted bg-card/50; }
 
-  .navitem { @apply flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-muted mb-0.5 hover:bg-card hover:text-text transition cursor-pointer; }
-  .navitem.active { @apply bg-accent/10 text-accent font-semibold; }
+  .nav-section { @apply px-3 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted2; }
+  .navitem { @apply flex items-center px-3 py-[7px] rounded-md text-[13.5px] text-muted mb-px hover:bg-surfaceSunk hover:text-text transition cursor-pointer; }
+  .navitem.active { @apply bg-card text-text font-semibold shadow-soft; }
 
   .bar-track { @apply h-2 rounded-full bg-bgElevated overflow-hidden; }
-  .bar-fill { @apply h-full rounded-full bg-gradient-to-r from-accent to-accent2; }
+  .bar-fill { @apply h-full rounded-full bg-accent; }
 }

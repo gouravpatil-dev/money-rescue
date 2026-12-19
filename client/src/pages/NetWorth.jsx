@@ -3,8 +3,10 @@ import { useData } from '../context/DataContext.jsx';
 import { fmtINR } from '../lib/format.js';
 import { TrendLineChart } from '../components/Charts.jsx';
 import Modal, { Field } from '../components/Modal.jsx';
+import { usePalette } from '../context/ThemeContext.jsx';
 
 export default function NetWorth() {
+  const { COLORS } = usePalette();
   const { netWorth, addNetWorthItem, deleteNetWorthItem, snapshotNetWorth, loading } = useData();
   const [modalKind, setModalKind] = useState(null); // 'asset' | 'liability' | null
 
@@ -19,7 +21,7 @@ export default function NetWorth() {
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Net Worth</div>
+          <div className="page-title">Net Worth</div>
           <div className="text-muted text-[13px] mt-0.5">Manually tracked assets and liabilities — not derived from transaction data.</div>
         </div>
         <div className="flex gap-2">
@@ -38,7 +40,7 @@ export default function NetWorth() {
           {netWorth.history.length > 1 ? (
             <div className="card mb-6">
               <div className="card-title">History</div>
-              <TrendLineChart labels={netWorth.history.map(h => h.date)} data={netWorth.history.map(h => h.total)} color="#8B6CFF" />
+              <TrendLineChart labels={netWorth.history.map(h => h.date)} data={netWorth.history.map(h => h.total)} color={COLORS.evergreen} />
             </div>
           ) : null}
         </>

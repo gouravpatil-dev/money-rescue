@@ -44,7 +44,7 @@ export default function Transactions() {
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Transactions</div>
+          <div className="page-title">Transactions</div>
           <div className="text-muted text-[13px] mt-0.5">{transactions.length} total transactions</div>
         </div>
         <div className="flex gap-2">
@@ -118,7 +118,7 @@ function Th({ children, className = '' }) {
 
 function TxRow({ t, categories, onCategoryChange, onFlagChange, onDelete }) {
   return (
-    <tr className="border-b border-border hover:bg-white/[0.015]">
+    <tr className="border-b border-border hover:bg-cardHover">
       <td className="py-2.5 px-2.5 tabular-nums">{t.date || '—'}</td>
       <td className="py-2.5 px-2.5">
         {(t.description || '').slice(0, 50)}
@@ -151,7 +151,7 @@ function TxRow({ t, categories, onCategoryChange, onFlagChange, onDelete }) {
 export function ConfBadge({ c }) {
   if (c >= 85) return <span className="pill pill-good">{c}%</span>;
   if (c >= 70) return <span className="pill pill-warn">{c}%</span>;
-  return <span className="pill pill-bad">{c}% — review</span>;
+  return <span className="pill pill-warn">{c}% — review</span>;
 }
 
 function ManualAddModal({ categories, onClose, onAdd }) {

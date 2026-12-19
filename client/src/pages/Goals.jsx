@@ -20,7 +20,7 @@ export default function Goals() {
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Goals</div>
+          <div className="page-title">Goals</div>
           <div className="text-muted text-[13px] mt-0.5">Set realistic savings targets and track progress.</div>
         </div>
         <button className="btn btn-primary" onClick={() => setShowAdd(true)}>+ New goal</button>
