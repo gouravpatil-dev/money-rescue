@@ -14,7 +14,7 @@ export default function Recurring() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Recurring Payments</div>
+        <div className="page-title">Recurring Payments</div>
         <div className="text-muted text-[13px] mt-0.5">Subscriptions and repeating payments detected from your transaction history.</div>
       </div>
 

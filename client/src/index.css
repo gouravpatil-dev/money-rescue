@@ -1,41 +1,51 @@
+@import '@fontsource-variable/public-sans';
+@import '@fontsource-variable/source-serif-4';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html, body, #root { height: 100%; }
-body { -webkit-font-smoothing: antialiased; }
+body {
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1, 'lnum' 1; /* numbers line up in columns, like a ledger */
+}
+::selection { background: rgba(31, 90, 72, 0.18); }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #26264A; border-radius: 8px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #D6D0C3; border-radius: 10px; border: 2px solid #F5F3EE; }
 
 @layer components {
-  .card { @apply bg-card border border-border rounded-xl2 p-5; }
-  .stat-card { @apply bg-card border border-border rounded-xl2 p-4 px-5; }
-  .stat-label { @apply text-xs text-muted font-semibold mb-2; }
-  .stat-value { @apply text-2xl font-bold tracking-tight; }
-  .card-title { @apply text-[12.5px] font-bold uppercase tracking-wide text-muted mb-2.5; }
+  .page-title { @apply font-display text-[28px] font-semibold tracking-[-0.01em] text-text leading-tight; }
 
-  .btn { @apply inline-flex items-center gap-2 bg-card border border-border text-text px-4 py-2 rounded-lg text-sm font-semibold hover:bg-cardHover transition; }
-  .btn-primary { @apply bg-accent border-accent text-bg hover:bg-[#9c80ff]; }
-  .btn-ghost { @apply bg-transparent border-transparent text-muted hover:bg-card hover:text-text; }
+  .card { @apply bg-card border border-border rounded-xl2 p-5 shadow-[0_1px_2px_rgba(29,42,42,0.04)]; }
+  .stat-card { @apply bg-card border border-border rounded-xl2 p-4 px-5 shadow-[0_1px_2px_rgba(29,42,42,0.04)]; }
+  .stat-label { @apply text-[12px] text-muted font-medium mb-1.5; }
+  .stat-value { @apply font-display text-[26px] font-semibold tracking-tight leading-tight; }
+  .card-title { @apply text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted mb-3; }
+
+  .btn { @apply inline-flex items-center gap-2 bg-card border border-border text-text px-4 py-2 rounded-lg text-sm font-medium hover:bg-cardHover hover:border-[#CFC7B8] transition disabled:opacity-60; }
+  .btn-primary { @apply bg-accent border-accent text-white hover:bg-[#184a3b] hover:border-[#184a3b]; }
+  .btn-ghost { @apply bg-transparent border-transparent text-muted hover:bg-bgElevated hover:text-text; }
   .btn-danger { @apply text-bad; }
   .btn-sm { @apply px-2.5 py-1.5 text-xs rounded-md; }
 
-  .field-input { @apply bg-bgElevated border border-border text-text px-3 py-2 rounded-lg text-sm w-full focus:outline-none focus:border-accent; }
-  .field-label { @apply text-xs text-muted font-semibold mb-1.5 block; }
+  .field-input { @apply bg-card border border-border text-text px-3 py-2 rounded-lg text-sm w-full placeholder:text-muted2 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15; }
+  .field-label { @apply text-xs text-muted font-medium mb-1.5 block; }
 
-  .pill { @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold; }
-  .pill-cat { @apply bg-accent/10 text-accent; }
+  .pill { @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11.5px] font-medium; }
+  .pill-cat { @apply bg-accent/[0.08] text-accent; }
   .pill-good { @apply bg-good/10 text-good; }
   .pill-warn { @apply bg-warn/10 text-warn; }
   .pill-bad { @apply bg-bad/10 text-bad; }
-  .pill-muted { @apply bg-white/5 text-muted; }
+  .pill-muted { @apply bg-bgElevated text-muted; }
 
-  .empty-state { @apply border border-dashed border-border rounded-xl2 p-10 text-center text-muted bg-white/[0.01]; }
+  .empty-state { @apply border border-dashed border-[#D2CBBC] rounded-xl2 p-10 text-center text-muted bg-card/50; }
 
-  .navitem { @apply flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-muted mb-0.5 hover:bg-card hover:text-text transition cursor-pointer; }
-  .navitem.active { @apply bg-accent/10 text-accent font-semibold; }
+  .nav-section { @apply px-3 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted2; }
+  .navitem { @apply flex items-center px-3 py-[7px] rounded-md text-[13.5px] text-muted mb-px hover:bg-[#E3DED3] hover:text-text transition cursor-pointer; }
+  .navitem.active { @apply bg-card text-text font-semibold shadow-[0_1px_2px_rgba(29,42,42,0.08)]; }
 
   .bar-track { @apply h-2 rounded-full bg-bgElevated overflow-hidden; }
-  .bar-fill { @apply h-full rounded-full bg-gradient-to-r from-accent to-accent2; }
+  .bar-fill { @apply h-full rounded-full bg-accent; }
 }

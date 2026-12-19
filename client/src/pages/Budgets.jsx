@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR, monthKey, todayISO } from '../lib/format.js';
 import Modal, { Field } from '../components/Modal.jsx';
+import { COLORS } from '../lib/palette.js';
 
 export default function Budgets() {
   const { transactions, categories, budgets, overallBudget, setCategoryBudget, removeCategoryBudget, setOverallBudgetValue, loading } = useData();
@@ -20,7 +21,7 @@ export default function Budgets() {
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Budgets</div>
+          <div className="page-title">Budgets</div>
           <div className="text-muted text-[13px] mt-0.5">Optional monthly limits for this calendar month.</div>
         </div>
         <button className="btn" onClick={() => setShowOverall(true)}>Set overall monthly budget</button>
@@ -30,7 +31,7 @@ export default function Budgets() {
         <div className="card mb-6">
           <div className="card-title">Overall Monthly Budget</div>
           <div className="flex justify-between text-[13px] mb-1.5"><span>{fmtINR(overallSpent)} spent</span><span>{fmtINR(overallBudget)} budget</span></div>
-          <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, overallSpent / overallBudget * 100)}%`, background: overallSpent > overallBudget ? '#FF6B7A' : undefined }} /></div>
+          <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, overallSpent / overallBudget * 100)}%`, background: overallSpent > overallBudget ? COLORS.bad : undefined }} /></div>
           <div className="text-xs text-muted2 mt-1.5">
             {overallSpent > overallBudget
               ? `You are ${fmtINR(overallSpent - overallBudget)} over your overall budget this month.`
@@ -85,7 +86,7 @@ function CategoryBudgetCard({ category, limit, spent, onSet, onRemove }) {
     <div className="card">
       <div className="card-title">{category}</div>
       <div className="flex justify-between text-[13px] mb-1.5"><span>{fmtINR(spent)}</span><span>{fmtINR(limit)}</span></div>
-      <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, pct)}%`, background: pct >= 100 ? '#FF6B7A' : pct >= 75 ? '#F5B84F' : undefined }} /></div>
+      <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(100, pct)}%`, background: pct >= 100 ? COLORS.bad : pct >= 75 ? COLORS.warn : undefined }} /></div>
       <div className="text-xs text-muted2 mt-1.5">{pct >= 100 ? `${fmtINR(spent - limit)} over budget` : `${pct.toFixed(0)}% used`}</div>
       <button className="btn btn-ghost btn-sm mt-2" onClick={onRemove}>Remove budget</button>
     </div>

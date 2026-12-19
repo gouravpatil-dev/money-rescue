@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR } from '../lib/format.js';
 import { moneyLeakAnalysis } from '../lib/analysis.js';
+import { COLORS } from '../lib/palette.js';
 
 export default function Leaks() {
   const { transactions, loading } = useData();
@@ -12,7 +13,7 @@ export default function Leaks() {
   if (!transactions.length) {
     return (
       <div>
-        <div className="text-[22px] font-bold tracking-tight mb-6">Money Leaks</div>
+        <div className="page-title mb-6">Money Leaks</div>
         <div className="empty-state">
           <h4 className="text-text text-[15px] font-bold mb-1.5">We need transaction data first</h4>
           <p className="text-sm mb-4">Upload a statement before identifying potential money leaks.</p>
@@ -27,7 +28,7 @@ export default function Leaks() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Money Leaks</div>
+        <div className="page-title">Money Leaks</div>
         <div className="text-muted text-[13px] mt-0.5">Potential places you might be unnecessarily losing money — based on the last 3 months.</div>
       </div>
 
@@ -53,7 +54,7 @@ export default function Leaks() {
             <span className="text-xs text-muted2">Ranked by financial impact</span>
           </div>
           {leaks.map((l, i) => (
-            <div key={i} className="card mb-3" style={{ borderLeft: '3px solid #F5B84F', paddingLeft: '14px' }}>
+            <div key={i} className="card mb-3" style={{ borderLeft: `3px solid ${COLORS.warn}`, paddingLeft: '14px' }}>
               <div className="flex justify-between items-start gap-3 flex-wrap">
                 <div>
                   <div className="font-bold mb-1">{l.title}</div>

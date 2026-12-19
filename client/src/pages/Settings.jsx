@@ -16,7 +16,7 @@ export default function Settings() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Settings & Privacy</div>
+        <div className="page-title">Settings & Privacy</div>
         <div className="text-muted text-[13px] mt-0.5">Your data, your control.</div>
       </div>
       <div className="flex gap-1 border-b border-border mb-5 flex-wrap">

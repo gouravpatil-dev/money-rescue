@@ -125,12 +125,12 @@ export default function Upload() {
   return (
     <div>
       <div className="mb-6">
-        <div className="text-[22px] font-bold tracking-tight">Upload Statement</div>
+        <div className="page-title">Upload Statement</div>
         <div className="text-muted text-[13px] mt-0.5">Your bank credentials are never required. Upload only your transaction statement or exported spending data.</div>
       </div>
 
       <div
-        className={`border-[1.5px] border-dashed rounded-xl2 p-11 text-center cursor-pointer transition ${dragActive ? 'border-accent bg-accent/10' : 'border-border hover:border-accent hover:bg-accent/10'}`}
+        className={`border-[1.5px] border-dashed rounded-xl2 p-11 text-center cursor-pointer transition ${dragActive ? 'border-accent bg-accent/[0.06]' : 'border-[#D2CBBC] bg-card hover:border-accent hover:bg-accent/[0.04]'}`}
         onClick={() => fileInputRef.current?.click()}
         onDragOver={e => { e.preventDefault(); setDragActive(true); }}
         onDragLeave={() => setDragActive(false)}
@@ -153,7 +153,7 @@ export default function Upload() {
           <div className="card-title">Processing your statement…</div>
           {STEPS.map((s, i) => (
             <div key={s} className={`flex items-center gap-2.5 py-2 text-[13px] ${i < stepIdx ? 'text-good' : 'text-muted'}`}>
-              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center text-[10px] shrink-0 ${i < stepIdx ? 'bg-good border-good text-bg' : 'border-border'}`}>{i < stepIdx ? '✓' : ''}</span>
+              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center text-[10px] shrink-0 ${i < stepIdx ? 'bg-good border-good text-white' : 'border-border'}`}>{i < stepIdx ? '✓' : ''}</span>
               {s}
             </div>
           ))}
@@ -221,7 +221,7 @@ function StatementReview({ pending, categories, onCancel, onImport, onRemap }) {
     <div>
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <div className="text-[22px] font-bold tracking-tight">Review statement</div>
+          <div className="page-title">Review statement</div>
           <div className="text-muted text-[13px] mt-0.5">{meta.fileName || 'Uploaded file'} — check the details below before importing.</div>
         </div>
         <button className="btn btn-ghost" onClick={onCancel}>Cancel</button>
