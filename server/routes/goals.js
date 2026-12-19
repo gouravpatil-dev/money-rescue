@@ -1,8 +1,8 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, newId: makeId, toNumber } = require('../db');
 
 const router = express.Router();
-function newId() { return 'g' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+const newId = () => makeId('g');
 
 router.get('/', (req, res) => {
   const rows = db.prepare('SELECT * FROM goals WHERE user_id = ?').all(req.session.userId);
@@ -10,18 +10,26 @@ router.get('/', (req, res) => {
 });
 
 router.post('/', (req, res) => {
-  const { name, target, current, deadline, priority } = req.body || {};
-  if (!name || !target) return res.status(400).json({ error: 'Goal name and target amount are required.' });
+  const { deadline, priority } = req.body || {};
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const target = toNumber(req.body?.target);
+  const current = toNumber(req.body?.current) || 0;
+  if (!name || !target || target <= 0) return res.status(400).json({ error: 'Goal name and a positive target amount are required.' });
+  if (current < 0) return res.status(400).json({ error: 'Current savings cannot be negative.' });
   const id = newId();
   db.prepare('INSERT INTO goals (id, user_id, name, target, current, deadline, priority) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .run(id, req.session.userId, name, target, current || 0, deadline || null, priority || 'medium');
-  res.status(201).json({ id, name, target, current: current || 0, deadline: deadline || null, priority: priority || 'medium' });
+    .run(id, req.session.userId, name, target, current, deadline || null, priority || 'medium');
+  res.status(201).json({ id, name, target, current, deadline: deadline || null, priority: priority || 'medium' });
 });
 
 router.put('/:id', (req, res) => {
   const existing = db.prepare('SELECT * FROM goals WHERE id = ? AND user_id = ?').get(req.params.id, req.session.userId);
   if (!existing) return res.status(404).json({ error: 'Goal not found.' });
-  const { name, target, current, deadline, priority } = req.body || {};
+  const { name, deadline, priority } = req.body || {};
+  const target = req.body?.target !== undefined ? toNumber(req.body.target) : undefined;
+  const current = req.body?.current !== undefined ? toNumber(req.body.current) : undefined;
+  if (target !== undefined && (target === null || target <= 0)) return res.status(400).json({ error: 'Target must be a positive amount.' });
+  if (current !== undefined && (current === null || current < 0)) return res.status(400).json({ error: 'Current savings must be zero or more.' });
   db.prepare('UPDATE goals SET name=?, target=?, current=?, deadline=?, priority=? WHERE id=? AND user_id=?')
     .run(
       name ?? existing.name, target ?? existing.target, current ?? existing.current,

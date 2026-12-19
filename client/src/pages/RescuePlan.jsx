@@ -5,10 +5,10 @@ import { cashFlowForecast, financialHealth, whatIfSavings, detectRecurring, sum,
 import { fmtINR } from '../lib/format.js';
 
 export default function RescuePlan() {
-  const { transactions, budgets, goals, netWorth, loading } = useData();
+  const { transactions, budgets, goals, loading } = useData();
   const [reduction, setReduction] = useState(3000);
   const forecast = useMemo(() => cashFlowForecast(transactions, 3), [transactions]);
-  const health = useMemo(() => financialHealth(transactions, budgets, goals, netWorth), [transactions, budgets, goals, netWorth]);
+  const health = useMemo(() => financialHealth(transactions, budgets, goals), [transactions, budgets, goals]);
   const scenario = useMemo(() => whatIfSavings(transactions, reduction), [transactions, reduction]);
   const recurring = useMemo(() => detectRecurring(transactions), [transactions]);
   const categories = useMemo(() => categoryBreakdown(transactions), [transactions]);

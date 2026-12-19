@@ -61,7 +61,7 @@ export default function Leaks() {
                 </div>
                 <div className="text-right shrink-0">
                   <span className={`pill ${l.confidence === 'High Confidence' ? 'pill-bad' : l.confidence === 'Potential Leak' ? 'pill-warn' : 'pill-muted'}`}>{l.confidence}</span>
-                  <div className="text-xs text-muted mt-1.5">Potentially reducible: <strong className="text-good">{fmtINR(l.potentialSaving)}</strong></div>
+                  <div className="text-xs text-muted mt-1.5">Potentially reducible: <strong className="text-good">{fmtINR(l.potentialSaving)}</strong> over 3 months (~{fmtINR(l.potentialSaving / 3)}/month)</div>
                 </div>
               </div>
             </div>

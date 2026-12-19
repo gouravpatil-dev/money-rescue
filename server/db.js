@@ -1,6 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 
@@ -133,8 +134,18 @@ function seedDefaultsForUser(userId) {
   db.prepare('INSERT INTO settings (user_id, overall_budget, ai_enabled) VALUES (?, NULL, 0)').run(userId);
 }
 
-function cryptoRandomId() {
-  return 'r' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+// Collision-safe IDs. Text IDs are primary keys shared by every account, so they must
+// never be guessable or repeat.
+function newId(prefix = '') {
+  return prefix + crypto.randomUUID().replace(/-/g, '');
+}
+function cryptoRandomId() { return newId('r'); }
+
+// Coerce user input to a finite number, or return null.
+function toNumber(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 
-module.exports = { db, seedDefaultsForUser, DEFAULT_CATEGORIES };
+module.exports = { db, seedDefaultsForUser, DEFAULT_CATEGORIES, newId, toNumber };

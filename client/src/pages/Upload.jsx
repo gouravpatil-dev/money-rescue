@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import { useToast } from '../components/Toast.jsx';
-import { fmtINR, todayISO } from '../lib/format.js';
+import { fmtINR } from '../lib/format.js';
 import {
   rowsFromCSV, rowsFromXLSX, extractPDFText, guessColumnMapping,
   stageFromCSVXLSX, stageFromPDFLines, markDuplicatesAgainstExisting,
@@ -33,7 +34,7 @@ export default function Upload() {
         setStepIdx(2);
         const mapping = guessColumnMapping(headers);
         staged = stageFromCSVXLSX(headers, data, mapping, rules);
-        meta = { ...meta, headers, mapping, kind: 'csv' };
+        meta = { ...meta, headers, rows: data, mapping, kind: 'csv' };
       } else if (ext === 'xlsx' || ext === 'xls') {
         const ab = await file.arrayBuffer();
         setStepIdx(1);
@@ -41,7 +42,7 @@ export default function Upload() {
         setStepIdx(2);
         const mapping = guessColumnMapping(headers);
         staged = stageFromCSVXLSX(headers, data, mapping, rules);
-        meta = { ...meta, headers, mapping, kind: 'xlsx' };
+        meta = { ...meta, headers, rows: data, mapping, kind: 'xlsx' };
       } else if (ext === 'pdf') {
         const ab = await file.arrayBuffer();
         setStepIdx(1);
@@ -83,23 +84,39 @@ export default function Upload() {
   if (pending) {
     return (
       <StatementReview
+        key={pending.rev || 0}
         pending={pending}
         categories={categories}
         rules={rules}
         onCancel={() => setPending(null)}
         onImport={async (toImport, skipDup) => {
-          const use = skipDup ? toImport.filter(s => !s.isDuplicate) : toImport;
-          const res = await bulkImport(use.map(s => ({
-            date: s.date, description: s.description, merchant: s.merchant, amount: s.amount,
-            type: s.type, category: s.category, confidence: s.confidence, flag: s.flag,
-          })), { fileName: pending.meta.fileName, kind: pending.meta.kind });
-          setPending(null);
-          toast(`Imported ${res.count} transaction${res.count !== 1 ? 's' : ''}.`);
+          // Only rows the user left ticked (the checkboxes used to be ignored, so
+          // unticked rows were imported anyway).
+          let use = toImport.filter(s => s.include);
+          if (skipDup) use = use.filter(s => !s.isDuplicate);
+          const valid = use.filter(s => s.date && s.amount);
+          const skipped = use.length - valid.length;
+          if (!valid.length) {
+            toast(use.length ? 'None of the selected rows have both a date and an amount. Fix them or tick other rows.' : 'No rows selected to import.');
+            return;
+          }
+          try {
+            const res = await bulkImport(valid.map(s => ({
+              date: s.date, description: s.description, merchant: s.merchant, amount: s.amount,
+              type: s.type, category: s.category, confidence: s.confidence, flag: s.flag,
+            })), { fileName: pending.meta.fileName, kind: pending.meta.kind });
+            setPending(null);
+            toast(`Imported ${res.count} transaction${res.count !== 1 ? 's' : ''}.` + (skipped ? ` Skipped ${skipped} row${skipped !== 1 ? 's' : ''} missing a date or amount.` : ''));
+          } catch (e) {
+            toast(e.message || 'Import failed. Nothing was imported.');
+          }
         }}
         onRemap={(newMapping) => {
-          const restaged = stageFromCSVXLSX(pending.meta.headers, pending.staged.map(s => pending.meta.headers.map(h => s.rawOriginal[h])), newMapping, rules);
+          // Re-stage from the original file rows (not the already-filtered staged rows),
+          // and bump `rev` so the review table actually re-renders with the new result.
+          const restaged = stageFromCSVXLSX(pending.meta.headers, pending.meta.rows, newMapping, rules);
           markDuplicatesAgainstExisting(restaged, transactions);
-          setPending({ meta: { ...pending.meta, mapping: newMapping }, staged: restaged });
+          setPending({ meta: { ...pending.meta, mapping: newMapping }, staged: restaged, rev: (pending.rev || 0) + 1 });
         }}
       />
     );
@@ -122,13 +139,13 @@ export default function Upload() {
         <div className="text-3xl mb-2.5">↑</div>
         <div className="font-bold mb-1">Drop your bank statement here, or click to browse</div>
         <div className="text-xs text-muted2">PDF, CSV, or XLSX — processed in your browser, only the reviewed transactions you choose to import are sent to your account.</div>
-        <input ref={fileInputRef} type="file" accept=".pdf,.csv,.xlsx,.xls" className="hidden" onChange={e => e.target.files[0] && handleFile(e.target.files[0])} />
+        <input ref={fileInputRef} type="file" accept=".pdf,.csv,.xlsx,.xls" className="hidden" onChange={e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ''; }} />
       </div>
 
       <div className="grid md:grid-cols-3 gap-4 mt-6">
         <div className="card"><div className="card-title">Direct bank PDF</div><div className="text-[13px] text-muted">Download the statement from your bank's app or website, then upload the PDF directly — no manual conversion needed for text-based statements.</div></div>
         <div className="card"><div className="card-title">CSV / XLSX</div><div className="text-[13px] text-muted">Exported spreadsheets from net banking. Columns are auto-detected; you can correct the mapping before import.</div></div>
-        <div className="card"><div className="card-title">Manual entry</div><div className="text-[13px] text-muted">Prefer not to upload a file? Add transactions one by one from the <a href="/transactions" className="text-accent">Transactions</a> tab.</div></div>
+        <div className="card"><div className="card-title">Manual entry</div><div className="text-[13px] text-muted">Prefer not to upload a file? Add transactions one by one from the <Link to="/transactions" className="text-accent">Transactions</Link> tab.</div></div>
       </div>
 
       {processing ? (
@@ -164,7 +181,10 @@ export default function Upload() {
                     <td className="py-2.5 px-2.5">
                       <button
                         className="btn btn-ghost btn-sm"
-                        onClick={() => { if (confirm(`Remove all transactions imported from "${im.fileName}"? This cannot be undone.`)) removeImport(im.id); }}
+                        onClick={async () => {
+                          if (!confirm(`Remove all transactions imported from "${im.fileName}"? This cannot be undone.`)) return;
+                          try { await removeImport(im.id); toast('Dataset removed.'); } catch (e) { toast(e.message || 'Could not remove that dataset.'); }
+                        }}
                       >Remove dataset</button>
                     </td>
                   </tr>
@@ -181,6 +201,12 @@ export default function Upload() {
 function StatementReview({ pending, categories, onCancel, onImport, onRemap }) {
   const { meta, staged: initialStaged } = pending;
   const [staged, setStaged] = useState(initialStaged);
+  const [importing, setImporting] = useState(false);
+  const selectedCount = staged.filter(s => s.include).length;
+  const runImport = async (skipDup) => {
+    setImporting(true);
+    try { await onImport(staged, skipDup); } finally { setImporting(false); }
+  };
 
   const patch = (sid, fields) => setStaged(prev => prev.map(s => s._stagingId === sid ? { ...s, ...fields } : s));
 
@@ -262,9 +288,10 @@ function StatementReview({ pending, categories, onCancel, onImport, onRemap }) {
         </div>
       </div>
 
-      <div className="flex gap-2.5 justify-end">
-        <button className="btn" onClick={() => onImport(staged, true)}>Import only new (skip duplicates)</button>
-        <button className="btn btn-primary" onClick={() => onImport(staged, false)}>Import selected</button>
+      <div className="flex gap-2.5 justify-end items-center">
+        <span className="text-xs text-muted2 mr-auto">{selectedCount} of {staged.length} rows selected</span>
+        <button className="btn" disabled={importing} onClick={() => runImport(true)}>Import only new (skip duplicates)</button>
+        <button className="btn btn-primary" disabled={importing} onClick={() => runImport(false)}>{importing ? 'Importing…' : 'Import selected'}</button>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../api/client.js';
 import { escapeRegex } from '../lib/format.js';
+import { useToast } from '../components/Toast.jsx';
 
 const DataContext = createContext(null);
 
@@ -15,9 +16,12 @@ export function DataProvider({ children }) {
   const [netWorth, setNetWorth] = useState({ assets: [], liabilities: [], history: [] });
   const [settings, setSettings] = useState({ aiEnabled: false, monthlyIncomeEstimate: null });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const toast = useToast();
 
   const loadAll = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [tx, imp, rl, cat, bud, gl, nw, st] = await Promise.all([
         api.get('/transactions'),
@@ -38,12 +42,27 @@ export function DataProvider({ children }) {
       setGoals(gl);
       setNetWorth(nw);
       setSettings(st);
+    } catch (e) {
+      setLoadError(e.message || 'Could not load your data.');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => { loadAll(); }, [loadAll]);
+
+  // Many updates below are applied to the screen immediately ("optimistic") and then
+  // saved. If the save fails, tell the user and reload from the server so the screen
+  // never shows changes that weren't actually saved.
+  const saveOrRevert = useCallback(async (request) => {
+    try {
+      return await request();
+    } catch (e) {
+      toast(e.message ? `Couldn't save: ${e.message}` : "Couldn't save that change.");
+      loadAll();
+      throw e;
+    }
+  }, [toast, loadAll]);
 
   // ---- Transactions ----
   const refreshTransactions = useCallback(async () => {
@@ -62,12 +81,12 @@ export function DataProvider({ children }) {
   }, [refreshTransactions]);
   const updateTransaction = useCallback(async (id, patch) => {
     setTransactions(prev => prev.map(t => t.id === id ? { ...t, ...patch } : t));
-    await api.put(`/transactions/${id}`, patch);
-  }, []);
+    await saveOrRevert(() => api.put(`/transactions/${id}`, patch));
+  }, [saveOrRevert]);
   const deleteTransaction = useCallback(async (id) => {
     setTransactions(prev => prev.filter(t => t.id !== id));
-    await api.del(`/transactions/${id}`);
-  }, []);
+    await saveOrRevert(() => api.del(`/transactions/${id}`));
+  }, [saveOrRevert]);
   const bulkImport = useCallback(async (transactionsToImport, importMeta) => {
     const res = await api.post('/transactions/bulk', { transactions: transactionsToImport, importMeta });
     await refreshTransactions();
@@ -87,12 +106,12 @@ export function DataProvider({ children }) {
   }, []);
   const updateRule = useCallback(async (id, patch) => {
     setRules(prev => prev.map(r => r.id === id ? { ...r, ...patch } : r));
-    await api.put(`/rules/${id}`, patch);
-  }, []);
+    await saveOrRevert(() => api.put(`/rules/${id}`, patch));
+  }, [saveOrRevert]);
   const deleteRule = useCallback(async (id) => {
     setRules(prev => prev.filter(r => r.id !== id));
-    await api.del(`/rules/${id}`);
-  }, []);
+    await saveOrRevert(() => api.del(`/rules/${id}`));
+  }, [saveOrRevert]);
   const resetRules = useCallback(async () => {
     await api.post('/rules/reset');
     const rl = await api.get('/rules');
@@ -147,16 +166,16 @@ export function DataProvider({ children }) {
       if (!limit || limit <= 0) delete next[category]; else next[category] = limit;
       return next;
     });
-    await api.put(`/budgets/category/${encodeURIComponent(category)}`, { limit });
-  }, []);
+    await saveOrRevert(() => api.put(`/budgets/category/${encodeURIComponent(category)}`, { limit }));
+  }, [saveOrRevert]);
   const removeCategoryBudget = useCallback(async (category) => {
     setBudgets(prev => { const next = { ...prev }; delete next[category]; return next; });
-    await api.del(`/budgets/category/${encodeURIComponent(category)}`);
-  }, []);
+    await saveOrRevert(() => api.del(`/budgets/category/${encodeURIComponent(category)}`));
+  }, [saveOrRevert]);
   const setOverallBudgetValue = useCallback(async (amount) => {
     setOverallBudget(amount || null);
-    await api.put('/budgets/overall', { amount });
-  }, []);
+    await saveOrRevert(() => api.put('/budgets/overall', { amount }));
+  }, [saveOrRevert]);
 
   // ---- Goals ----
   const addGoal = useCallback(async (goal) => {
@@ -165,12 +184,12 @@ export function DataProvider({ children }) {
   }, []);
   const updateGoal = useCallback(async (id, patch) => {
     setGoals(prev => prev.map(g => g.id === id ? { ...g, ...patch } : g));
-    await api.put(`/goals/${id}`, patch);
-  }, []);
+    await saveOrRevert(() => api.put(`/goals/${id}`, patch));
+  }, [saveOrRevert]);
   const deleteGoal = useCallback(async (id) => {
     setGoals(prev => prev.filter(g => g.id !== id));
-    await api.del(`/goals/${id}`);
-  }, []);
+    await saveOrRevert(() => api.del(`/goals/${id}`));
+  }, [saveOrRevert]);
 
   // ---- Net worth ----
   const refreshNetWorth = useCallback(async () => {
@@ -194,8 +213,8 @@ export function DataProvider({ children }) {
   // ---- Settings ----
   const updateSettings = useCallback(async (patch) => {
     setSettings(prev => ({ ...prev, ...patch }));
-    await api.put('/settings', patch);
-  }, []);
+    await saveOrRevert(() => api.put('/settings', patch));
+  }, [saveOrRevert]);
 
   // ---- Danger zone ----
   const resetAllData = useCallback(async () => {
@@ -212,7 +231,7 @@ export function DataProvider({ children }) {
   }, [loadAll]);
 
   const value = {
-    loading,
+    loading, loadError,
     transactions, imports, rules, categories, budgets, overallBudget, goals, netWorth, settings,
     refreshTransactions, refreshImports,
     addTransaction, updateTransaction, deleteTransaction, bulkImport, removeImport,

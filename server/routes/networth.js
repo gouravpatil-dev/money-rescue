@@ -1,8 +1,8 @@
 const express = require('express');
-const { db } = require('../db');
+const { db, newId: makeId, toNumber } = require('../db');
 
 const router = express.Router();
-function newId() { return 'n' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+const newId = () => makeId('n');
 
 router.get('/', (req, res) => {
   const items = db.prepare('SELECT * FROM networth_items WHERE user_id = ?').all(req.session.userId);
@@ -15,9 +15,11 @@ router.get('/', (req, res) => {
 });
 
 router.post('/item', (req, res) => {
-  const { kind, name, amount } = req.body || {};
-  if (!['asset', 'liability'].includes(kind) || !name || amount === undefined) {
-    return res.status(400).json({ error: 'kind, name and amount are required.' });
+  const { kind } = req.body || {};
+  const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+  const amount = toNumber(req.body?.amount);
+  if (!['asset', 'liability'].includes(kind) || !name || amount === null || amount < 0) {
+    return res.status(400).json({ error: 'kind, name and a non-negative amount are required.' });
   }
   const id = newId();
   db.prepare('INSERT INTO networth_items (id, user_id, kind, name, amount) VALUES (?, ?, ?, ?, ?)')

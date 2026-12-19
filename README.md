@@ -28,7 +28,9 @@ This installs dependencies for both `server/` and `client/`.
 
 ### Configure the server (optional)
 
-Copy `server/.env.example` to `server/.env` if you want to change the port or session secret:
+Copy `server/.env.example` to `server/.env` if you want to change the port or session secret.
+In production (`NODE_ENV=production`) `SESSION_SECRET` is **required**: the server refuses to start
+without it, because the built-in development secret is public and would let anyone forge a login.
 
 ```bash
 cp server/.env.example server/.env
