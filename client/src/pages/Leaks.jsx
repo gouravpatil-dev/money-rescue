@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR } from '../lib/format.js';
 import { moneyLeakAnalysis } from '../lib/analysis.js';
-import { COLORS } from '../lib/palette.js';
+import { CSS as COLORS } from '../lib/palette.js';
 
 export default function Leaks() {
   const { transactions, loading } = useData();

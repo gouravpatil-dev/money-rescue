@@ -3,9 +3,10 @@ import { useData } from '../context/DataContext.jsx';
 import { fmtINR } from '../lib/format.js';
 import { TrendLineChart } from '../components/Charts.jsx';
 import Modal, { Field } from '../components/Modal.jsx';
-import { COLORS } from '../lib/palette.js';
+import { usePalette } from '../context/ThemeContext.jsx';
 
 export default function NetWorth() {
+  const { COLORS } = usePalette();
   const { netWorth, addNetWorthItem, deleteNetWorthItem, snapshotNetWorth, loading } = useData();
   const [modalKind, setModalKind] = useState(null); // 'asset' | 'liability' | null
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR, monthKey, todayISO } from '../lib/format.js';
 import Modal, { Field } from '../components/Modal.jsx';
-import { COLORS } from '../lib/palette.js';
+import { CSS as COLORS } from '../lib/palette.js';
 
 export default function Budgets() {
   const { transactions, categories, budgets, overallBudget, setCategoryBudget, removeCategoryBudget, setOverallBudgetValue, loading } = useData();

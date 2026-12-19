@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from './Logo.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 // Grouped by what the person is trying to do, instead of one long list.
 const NAV = [
@@ -51,6 +52,7 @@ export default function Sidebar() {
       ))}
       <div className="flex-1 min-h-6" />
       <NavLink to="/settings" className={({ isActive }) => `navitem ${isActive ? 'active' : ''}`}>Settings &amp; privacy</NavLink>
+      <div className="mx-1 mt-3"><ThemeToggle /></div>
       <div className="mx-1 mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
         <div className="text-[12.5px] text-text font-medium truncate">{user?.name}</div>
         <button onClick={logout} className="text-[12px] text-muted hover:text-bad transition shrink-0">Sign out</button>

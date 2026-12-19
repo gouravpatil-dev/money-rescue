@@ -1,6 +1,10 @@
 /** @type {import('tailwindcss').Config} */
-// Colour choices are deliberate, see src/lib/palette.js for the reasoning.
+// Colours are CSS variables (see src/index.css) so every class switches with light/dark mode.
+// The reasoning behind the palette is in src/lib/palette.js.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -9,19 +13,28 @@ export default {
         display: ['"Source Serif 4 Variable"', 'Georgia', 'serif'],
       },
       colors: {
-        bg: '#F5F3EE',          // warm paper: calmer than stark white or a neon-dark screen
-        bgElevated: '#ECE8DF',  // sidebar, inputs, bar tracks
-        card: '#FFFFFF',
-        cardHover: '#F9F7F3',
-        border: '#E0DACE',
-        text: '#1D2A2A',        // deep green-black ink
-        muted: '#58665F',
-        muted2: '#87908A',
-        accent: '#1F5A48',      // evergreen: growth, safety, steadiness
-        accent2: '#A9792B',     // brass: value and reward, used sparingly
-        good: '#2E7454',
-        warn: '#A86B12',
-        bad: '#A8462F',         // terracotta: a firm "look here" without panic red
+        bg: v('bg'),
+        bgElevated: v('bg-elevated'),
+        surfaceSunk: v('surface-sunk'),
+        card: v('card'),
+        cardHover: v('card-hover'),
+        border: v('border'),
+        borderStrong: v('border-strong'),
+        text: v('text'),
+        muted: v('muted'),
+        muted2: v('muted2'),
+        accent: v('accent'),
+        accentHover: v('accent-hover'),
+        onAccent: v('on-accent'),
+        accent2: v('accent2'),
+        good: v('good'),
+        warn: v('warn'),
+        bad: v('bad'),
+        overlay: v('overlay'),
+      },
+      boxShadow: {
+        soft: 'var(--shadow-soft)',
+        pop: 'var(--shadow-pop)',
       },
       borderRadius: {
         xl2: '12px',

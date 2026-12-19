@@ -130,7 +130,7 @@ export default function Upload() {
       </div>
 
       <div
-        className={`border-[1.5px] border-dashed rounded-xl2 p-11 text-center cursor-pointer transition ${dragActive ? 'border-accent bg-accent/[0.06]' : 'border-[#D2CBBC] bg-card hover:border-accent hover:bg-accent/[0.04]'}`}
+        className={`border-[1.5px] border-dashed rounded-xl2 p-11 text-center cursor-pointer transition ${dragActive ? 'border-accent bg-accent/[0.06]' : 'border-borderStrong bg-card hover:border-accent hover:bg-accent/[0.04]'}`}
         onClick={() => fileInputRef.current?.click()}
         onDragOver={e => { e.preventDefault(); setDragActive(true); }}
         onDragLeave={() => setDragActive(false)}
@@ -153,7 +153,7 @@ export default function Upload() {
           <div className="card-title">Processing your statement…</div>
           {STEPS.map((s, i) => (
             <div key={s} className={`flex items-center gap-2.5 py-2 text-[13px] ${i < stepIdx ? 'text-good' : 'text-muted'}`}>
-              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center text-[10px] shrink-0 ${i < stepIdx ? 'bg-good border-good text-white' : 'border-border'}`}>{i < stepIdx ? '✓' : ''}</span>
+              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center text-[10px] shrink-0 ${i < stepIdx ? 'bg-good border-good text-onAccent' : 'border-border'}`}>{i < stepIdx ? '✓' : ''}</span>
               {s}
             </div>
           ))}

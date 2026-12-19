@@ -6,7 +6,7 @@ export default function Logo({ size = 'md' }) {
   const word = size === 'lg' ? 'text-[22px]' : 'text-[19px]';
   return (
     <div className="flex items-center gap-2.5">
-      <div className={`${box} rounded-lg bg-accent text-bg font-display font-semibold flex items-center justify-center`}>₹</div>
+      <div className={`${box} rounded-lg bg-accent text-onAccent font-display font-semibold flex items-center justify-center`}>₹</div>
       <div className={`font-display font-semibold tracking-[-0.01em] text-text ${word}`}>Money Rescue</div>
     </div>
   );

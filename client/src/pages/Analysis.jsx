@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { COLORS } from '../lib/palette.js';
+import { usePalette } from '../context/ThemeContext.jsx';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import { fmtINR, fmtINR2 } from '../lib/format.js';
@@ -12,6 +12,7 @@ import {
 const RANGES = [['1m', '1 month'], ['3m', '3 months'], ['6m', '6 months'], ['1y', '1 year'], ['all', 'All time']];
 
 export default function Analysis() {
+  const { COLORS } = usePalette();
   const { transactions, categories, changeCategoryWithMemory, loading } = useData();
   const [range, setRange] = useState('3m');
 

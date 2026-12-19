@@ -9,9 +9,10 @@ import {
   monthlySeries, estimateMonthlyIncome, estimateMonthlyExpense, detectRecurring,
 } from '../lib/analysis.js';
 
-import { PALETTE, COLORS } from '../lib/palette.js';
+import { usePalette } from '../context/ThemeContext.jsx';
 
 export default function Dashboard() {
+  const { COLORS } = usePalette();
   const { transactions, netWorth, loading } = useData();
 
   if (loading) return <div className="text-muted">Loading…</div>;
@@ -138,6 +139,7 @@ function monthLabel(mk) {
 }
 
 function MoneyMap({ cats, income }) {
+  const { COLORS, PALETTE } = usePalette();
   if (!cats.length) return <div className="empty-state py-5"><p>Money Map will appear once you have categorized transactions.</p></div>;
   const max = Math.max(income || 0, sum(cats, c => c.total));
   return (

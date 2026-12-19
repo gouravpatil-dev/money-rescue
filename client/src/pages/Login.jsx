@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 export default function Login() {
   const { user, login, loading } = useAuth();
@@ -28,7 +29,8 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6">
+    <div className="min-h-screen flex items-center justify-center p-6 relative">
+      <div className="absolute top-5 right-5 w-[180px]"><ThemeToggle /></div>
       <div className="w-full max-w-sm">
         <div className="flex justify-center mb-3"><Logo size="lg" /></div>
         <p className="text-center text-[13px] text-muted mb-7">A calm, private place to get your money back on track.</p>
