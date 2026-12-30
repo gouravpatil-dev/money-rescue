@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useData } from '../context/DataContext.jsx';
-import { fmtINR, monthKey, todayISO } from '../lib/format.js';
+import { fmtINR, todayISO } from '../lib/format.js';
+import { budgetStatus } from '../lib/analysis.js';
 import Modal, { Field } from '../components/Modal.jsx';
 import { CSS as COLORS } from '../lib/palette.js';
 
@@ -10,12 +11,7 @@ export default function Budgets() {
 
   if (loading) return <div className="text-muted">Loading…</div>;
 
-  const thisMonth = transactions.filter(t =>
-    t.date && monthKey(t.date) === monthKey(todayISO()) && t.type === 'debit' && !['transfer', 'atm', 'refund', 'investment'].includes(t.flag)
-  );
-  const spentByCat = {};
-  thisMonth.forEach(t => { spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amount; });
-  const overallSpent = Object.values(spentByCat).reduce((a, b) => a + b, 0);
+  const { spent: overallSpent, spentByCat } = budgetStatus(transactions, overallBudget, budgets, todayISO());
 
   return (
     <div>

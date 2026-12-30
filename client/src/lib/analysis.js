@@ -37,6 +37,31 @@ export function categoryBreakdown(txns) {
     .sort((a, b) => b.total - a.total);
 }
 
+// Where this calendar month's spending stands against the user's budgets.
+// `today` is a local YYYY-MM-DD string.
+export function budgetStatus(txns, overallBudget, categoryBudgets, today) {
+  const spentByCat = {};
+  const thisMonth = realExpenses(txns).filter(t => t.date && monthKey(t.date) === monthKey(today));
+  thisMonth.forEach(t => { spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amount; });
+  const spent = sum(thisMonth, t => t.amount);
+
+  const [y, m, d] = today.split('-').map(Number);
+  const daysLeft = new Date(y, m, 0).getDate() - d + 1; // counts today
+  const remaining = overallBudget ? overallBudget - spent : null;
+
+  const alerts = Object.entries(categoryBudgets || {})
+    .filter(([, limit]) => limit > 0)
+    .map(([category, limit]) => ({ category, limit, spent: spentByCat[category] || 0, pct: (spentByCat[category] || 0) / limit * 100 }))
+    .filter(c => c.pct >= 75)
+    .sort((a, b) => b.pct - a.pct);
+
+  return {
+    spent, spentByCat, daysLeft, remaining, alerts,
+    perDay: remaining > 0 ? remaining / daysLeft : 0,
+    hasSpending: thisMonth.length > 0,
+  };
+}
+
 export function merchantBreakdown(txns) {
   const exp = realExpenses(txns);
   const map = {};
