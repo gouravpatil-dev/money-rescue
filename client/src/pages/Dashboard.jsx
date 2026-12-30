@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext.jsx';
 import StatCard from '../components/StatCard.jsx';
+import BudgetCard from '../components/BudgetCard.jsx';
 import { DonutChart, GroupedBarChart } from '../components/Charts.jsx';
 import { fmtINR } from '../lib/format.js';
 import {
@@ -72,6 +73,8 @@ export default function Dashboard() {
   return (
     <div>
       <Header />
+
+      <BudgetCard />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
         <StatCard label="Total Spending" value={fmtINR(totalSpend)} sub={`${exp.length} transactions`} />
