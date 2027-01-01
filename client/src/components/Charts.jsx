@@ -6,7 +6,6 @@ import { usePalette } from '../context/ThemeContext.jsx';
 ChartJS.register(ArcElement, BarElement, LineElement, PointElement, CategoryScale, LinearScale, Tooltip, Legend, Filler);
 ChartJS.defaults.font.family = '"Public Sans Variable", system-ui, sans-serif';
 
-// Shared look for every chart, in the current theme's colours.
 function useChartStyle() {
   const { COLORS, PALETTE } = usePalette();
   const tooltip = { backgroundColor: COLORS.tooltip, titleColor: '#F5F3EE', bodyColor: '#F5F3EE', padding: 10, cornerRadius: 6 };

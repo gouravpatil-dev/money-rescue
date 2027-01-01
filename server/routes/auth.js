@@ -6,9 +6,6 @@ const router = express.Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Simple in-memory brute-force protection: at most MAX_ATTEMPTS failed logins per
-// IP + email in WINDOW_MS. Enough for a small family deployment without adding
-// another dependency.
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 10;
 const failures = new Map();
@@ -30,8 +27,7 @@ setInterval(() => {
   for (const [k, v] of failures) if (now - v.first > WINDOW_MS) failures.delete(k);
 }, WINDOW_MS).unref();
 
-// Start a fresh session ID on sign-in so a session ID obtained before login
-// (session fixation) can't be reused to hijack the account.
+// new session ID on login, prevents session fixation
 function signIn(req, userId, cb) {
   req.session.regenerate((err) => {
     if (err) return cb(err);

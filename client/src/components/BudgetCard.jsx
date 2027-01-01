@@ -5,7 +5,6 @@ import { budgetStatus } from '../lib/analysis.js';
 import { fmtINR, todayISO } from '../lib/format.js';
 import { CSS as COLORS } from '../lib/palette.js';
 
-// Dashboard summary of this month's budget: what's left, and what that means per day.
 export default function BudgetCard() {
   const { transactions, budgets, overallBudget } = useData();
 

@@ -41,8 +41,7 @@ router.post('/', (req, res) => {
   if (!DATE_RE.test(t.date || '') || typeof t.description !== 'string' || !t.description.trim() || !amount) {
     return res.status(400).json({ error: 'A valid date (YYYY-MM-DD), description and non-zero amount are required.' });
   }
-  // Always generate the ID server-side: IDs are shared across accounts, so a
-  // client-supplied one could collide with another user's row.
+  // IDs are shared across accounts, don't trust one from the client
   const id = newId('tx');
   db.prepare(`INSERT INTO transactions
     (id, user_id, date, description, merchant, amount, type, category, confidence, flag, account, tags, notes, recurring, source, import_id)
@@ -60,7 +59,6 @@ router.post('/', (req, res) => {
   res.status(201).json(rowToTx(row));
 });
 
-// Bulk import — used after the Statement Review screen
 router.post('/bulk', (req, res) => {
   const { transactions, importMeta } = req.body || {};
   if (!Array.isArray(transactions) || !transactions.length) {

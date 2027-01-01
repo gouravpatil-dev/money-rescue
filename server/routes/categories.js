@@ -17,7 +17,6 @@ router.post('/', (req, res) => {
   res.status(201).json({ ok: true });
 });
 
-// Delete a category; reassign any transactions using it to "Other"
 router.delete('/:name', (req, res) => {
   const name = req.params.name;
   if (name === 'Other') return res.status(400).json({ error: '"Other" is the fallback category and cannot be deleted.' });

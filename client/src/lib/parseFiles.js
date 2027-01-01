@@ -4,9 +4,6 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.js?url';
 import { classify, guessFlag, guessMerchant } from './classify.js';
 
-// Serve the PDF worker from our own bundle instead of a third-party CDN: keeps statement
-// parsing working offline, avoids loading code from another site in a finance app, and
-// guarantees the worker version always matches the installed pdfjs-dist version.
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
@@ -83,11 +80,6 @@ export function guessColumnMapping(headers) {
   };
 }
 
-// Bank statement exports commonly have many preamble rows (bank name/address, account
-// number, IFSC, statement period, opening balance, disclaimers) before the real header
-// row. Rather than assume the header is near the top, we scan a much wider window and
-// score each row by how many recognizable header keywords it contains — the real header
-// row for transaction data reliably scores highest.
 const HEADER_KEYWORDS = [
   'date', 'narration', 'description', 'particulars', 'remarks', 'details',
   'debit', 'withdrawal', 'credit', 'deposit', 'amount', 'balance',
@@ -100,7 +92,6 @@ function scoreHeaderRow(row) {
   cells.forEach(cell => {
     if (HEADER_KEYWORDS.some(k => cell.includes(k))) score++;
   });
-  // A row that's mostly keyword matches (not just one lucky cell) is a strong signal.
   return score >= 2 ? score : 0;
 }
 function findHeaderRow(rows, scanLimit = 60) {
@@ -110,7 +101,6 @@ function findHeaderRow(rows, scanLimit = 60) {
     if (score > bestScore) { bestScore = score; bestIdx = i; }
   }
   if (bestIdx >= 0) return bestIdx;
-  // Fallback: first row with at least 3 non-empty cells, anywhere in the scan window.
   for (let i = 0; i < Math.min(rows.length, scanLimit); i++) {
     const nonEmpty = rows[i].filter(c => c && String(c).trim());
     if (nonEmpty.length >= 3) return i;
@@ -140,8 +130,7 @@ export function rowsFromXLSX(ab) {
 }
 
 export async function extractPDFText(ab) {
-  // isEvalSupported: false closes CVE-2024-4367 (a crafted PDF could run JavaScript
-  // through pdf.js font handling in versions before 4.2).
+  // CVE-2024-4367: pdf.js < 4.2 can run JS from a crafted PDF
   const doc = await pdfjsLib.getDocument({ data: ab, isEvalSupported: false }).promise;
   let lines = [];
   let hadText = false;
@@ -221,10 +210,6 @@ export function stageFromCSVXLSX(headers, data, mapping, rules) {
         }
       }
     }
-    // A row with neither a parseable date nor a parseable amount isn't a transaction —
-    // it's almost always a footer/legend/disclaimer line (e.g. "18. EBA - Transaction on
-    // ICICI Direct" explaining an abbreviation code). Drop it silently instead of staging
-    // it as a confusing "needs review" row the user would have to manually uncheck.
     const parsedDate = parseDateFlexible(dateRaw);
     if (!parsedDate && amount === null) continue;
     staged.push(buildStagedRow(dateRaw, descRaw, amount, type, rules, {

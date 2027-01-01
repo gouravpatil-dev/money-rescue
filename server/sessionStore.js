@@ -1,9 +1,4 @@
-// Persistent express-session store backed by better-sqlite3.
-//
-// Replaces connect-sqlite3, which pulled in the native `sqlite3` package (and its
-// vulnerable install-time `tar` dependency) just to store sessions. It uses the exact
-// same table layout connect-sqlite3 used (sessions(sid, expired, sess)) in the same
-// sessions.db file, so existing logins keep working after the switch.
+// Same table layout as connect-sqlite3, so existing sessions.db files still work
 const path = require('path');
 const Database = require('better-sqlite3');
 

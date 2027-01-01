@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Money Rescue</title>
   <script>
-    // Apply the saved light/dark choice before the page paints, so there is no white flash.
+    // avoids a white flash in dark mode
     try {
       var p = localStorage.getItem('mr-theme') || 'system';
       if (p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');

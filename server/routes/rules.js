@@ -38,7 +38,6 @@ router.delete('/:id', (req, res) => {
   res.json({ ok: true });
 });
 
-// Reset to the app's default rule set
 router.post('/reset', (req, res) => {
   const { DEFAULT_RULES } = require('../defaultRules');
   const run = db.transaction(() => {
