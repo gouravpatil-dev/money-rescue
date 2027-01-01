@@ -14,7 +14,7 @@ export function fmtINR2(n) {
 }
 
 export function todayISO() {
-  // Local date, not UTC: in India, toISOString() still says "yesterday" until 5:30 am.
+  // Local date: toISOString() is UTC, so it's still yesterday in India until 5:30 am
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -32,8 +32,6 @@ export function uid(prefix = 'x') {
   return prefix + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
 
-// Escapes regex special characters so a merchant/description string can be safely
-// used as a literal-match categorization rule pattern.
 export function escapeRegex(str) {
   return (str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

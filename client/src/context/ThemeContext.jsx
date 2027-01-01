@@ -4,7 +4,6 @@ import { paletteFor } from '../lib/palette.js';
 const ThemeContext = createContext(null);
 const KEY = 'mr-theme';
 
-// 'system' follows the device's light/dark setting; 'light' and 'dark' are fixed choices.
 function readPref() {
   try { return localStorage.getItem(KEY) || 'system'; } catch { return 'system'; }
 }
@@ -41,7 +40,6 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
-// Chart colours for the current theme.
 export function usePalette() {
   return paletteFor(useContext(ThemeContext)?.theme);
 }

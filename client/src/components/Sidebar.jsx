@@ -4,7 +4,6 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Logo from './Logo.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 
-// Grouped by what the person is trying to do, instead of one long list.
 const NAV = [
   {
     section: 'Overview',

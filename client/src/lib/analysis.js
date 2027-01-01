@@ -37,8 +37,6 @@ export function categoryBreakdown(txns) {
     .sort((a, b) => b.total - a.total);
 }
 
-// Where this calendar month's spending stands against the user's budgets.
-// `today` is a local YYYY-MM-DD string.
 export function budgetStatus(txns, overallBudget, categoryBudgets, today) {
   const spentByCat = {};
   const thisMonth = realExpenses(txns).filter(t => t.date && monthKey(t.date) === monthKey(today));
@@ -46,7 +44,7 @@ export function budgetStatus(txns, overallBudget, categoryBudgets, today) {
   const spent = sum(thisMonth, t => t.amount);
 
   const [y, m, d] = today.split('-').map(Number);
-  const daysLeft = new Date(y, m, 0).getDate() - d + 1; // counts today
+  const daysLeft = new Date(y, m, 0).getDate() - d + 1;
   const remaining = overallBudget ? overallBudget - spent : null;
 
   const alerts = Object.entries(categoryBudgets || {})
@@ -89,7 +87,6 @@ export function monthlySeries(txns) {
   return Object.values(map).sort((a, b) => a.month.localeCompare(b.month));
 }
 
-// Typical gap (in days) between charges → how many times that charge happens per month.
 const RECURRING_FREQUENCIES = [
   { label: 'Weekly', min: 5, max: 9, perMonth: 52 / 12 },
   { label: 'Monthly', min: 22, max: 40, perMonth: 1 },
@@ -98,8 +95,6 @@ const RECURRING_FREQUENCIES = [
 ];
 
 export function detectRecurring(transactions) {
-  // Transfers, ATM withdrawals and investments repeat too, but they aren't
-  // subscriptions/bills, so leave them out.
   const exp = transactions.filter(t => t.type === 'debit' && t.date && !['transfer', 'atm', 'refund', 'investment'].includes(t.flag));
   const byMerchant = {};
   exp.forEach(t => {
@@ -122,9 +117,6 @@ export function detectRecurring(transactions) {
       gaps.push((d2 - d1) / (1000 * 3600 * 24));
     }
     const avgGap = gaps.length ? sum(gaps) / gaps.length : 0;
-    // Previously any 3+ similar charges counted as a monthly cost of one charge, so
-    // e.g. ₹20 chai five times a week showed up as "₹20/month". Now the monthly cost
-    // comes from the actual charge frequency, and irregular repeats aren't counted.
     const freq = RECURRING_FREQUENCIES.find(f => avgGap >= f.min && avgGap <= f.max);
     if (closeAmt && freq) {
       const monthlyCost = avgAmt * freq.perMonth;
@@ -178,7 +170,6 @@ export function moneyLeakAnalysis(transactions) {
       title: 'Subscription & recurring payment burden',
       detail: `${recurring.length} recurring payment(s) detected totalling ₹${Math.round(subMonthly).toLocaleString('en-IN')}/month (₹${Math.round(subMonthly * 12).toLocaleString('en-IN')}/year).`,
       confidence: burden !== null && burden > 15 ? 'High Confidence' : 'Potential Leak',
-      // Everything in this list is measured over the same 3-month window.
       potentialSaving: subMonthly * 3 * 0.3,
       impact: subMonthly * 3,
     });
@@ -240,9 +231,7 @@ export function financialHealth(transactions, budgets = {}, goals = []) {
   const income = avg.income || 0;
   const expense = avg.expense || 0;
   const savingsRate = income > 0 ? ((income - expense) / income) * 100 : null;
-  // Budgets are monthly limits, so compare them with the average monthly spend over the
-  // same recent months (this used to compare against all-time totals, so almost every
-  // budget looked "blown" once a few months of data were imported).
+  // budgets are monthly, so compare against average monthly spend
   const recentMonths = new Set(avg.series.map(m => m.month));
   const cats = categoryBreakdown(transactions.filter(t => t.date && recentMonths.has(monthKey(t.date))));
   const monthsCount = Math.max(1, avg.months);

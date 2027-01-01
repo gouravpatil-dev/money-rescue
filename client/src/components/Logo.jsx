@@ -1,6 +1,5 @@
 import React from 'react';
 
-// Solid evergreen mark with a serif rupee sign, next to a serif wordmark.
 export default function Logo({ size = 'md' }) {
   const box = size === 'lg' ? 'w-9 h-9 text-[20px]' : 'w-8 h-8 text-[18px]';
   const word = size === 'lg' ? 'text-[22px]' : 'text-[19px]';

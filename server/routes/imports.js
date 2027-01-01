@@ -11,7 +11,6 @@ router.get('/', (req, res) => {
   })));
 });
 
-// Remove an entire imported dataset and its transactions
 router.delete('/:id', (req, res) => {
   const run = db.transaction(() => {
     db.prepare('DELETE FROM transactions WHERE import_id = ? AND user_id = ?').run(req.params.id, req.session.userId);

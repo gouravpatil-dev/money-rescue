@@ -154,12 +154,10 @@ function BackupPanel() {
   const toast = useToast();
   const fileInputRef = React.useRef(null);
   const [restoring, setRestoring] = useState(false);
-  const [pendingFile, setPendingFile] = useState(null); // { name, data } — awaiting confirmation
+  const [pendingFile, setPendingFile] = useState(null);
 
   const exportAll = async () => {
     try {
-      // Use the same API address as the rest of the app (this used to be hard-coded to
-      // localhost, so Export was broken on the deployed site).
       const res = await fetch(API_BASE + '/backup/export', { credentials: 'include' });
       if (!res.ok) throw new Error(`Export failed (${res.status})`);
       const data = await res.json();

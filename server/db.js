@@ -134,14 +134,12 @@ function seedDefaultsForUser(userId) {
   db.prepare('INSERT INTO settings (user_id, overall_budget, ai_enabled) VALUES (?, NULL, 0)').run(userId);
 }
 
-// Collision-safe IDs. Text IDs are primary keys shared by every account, so they must
-// never be guessable or repeat.
+// IDs are primary keys across all accounts
 function newId(prefix = '') {
   return prefix + crypto.randomUUID().replace(/-/g, '');
 }
 function cryptoRandomId() { return newId('r'); }
 
-// Coerce user input to a finite number, or return null.
 function toNumber(v) {
   if (v === null || v === undefined || v === '') return null;
   const n = Number(v);

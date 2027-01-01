@@ -1,6 +1,4 @@
 /** @type {import('tailwindcss').Config} */
-// Colours are CSS variables (see src/index.css) so every class switches with light/dark mode.
-// The reasoning behind the palette is in src/lib/palette.js.
 const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
 
 export default {

@@ -33,9 +33,6 @@ function DataGate({ children }) {
   return children;
 }
 
-// One DataProvider shared by every signed-in page. Previously each route mounted its
-// own provider, so every click in the sidebar re-downloaded all of the account's data
-// and flashed a loading screen.
 function PrivateLayout() {
   return (
     <ProtectedRoute>

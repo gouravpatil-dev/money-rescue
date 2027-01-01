@@ -90,8 +90,6 @@ export default function Upload() {
         rules={rules}
         onCancel={() => setPending(null)}
         onImport={async (toImport, skipDup) => {
-          // Only rows the user left ticked (the checkboxes used to be ignored, so
-          // unticked rows were imported anyway).
           let use = toImport.filter(s => s.include);
           if (skipDup) use = use.filter(s => !s.isDuplicate);
           const valid = use.filter(s => s.date && s.amount);
@@ -112,8 +110,6 @@ export default function Upload() {
           }
         }}
         onRemap={(newMapping) => {
-          // Re-stage from the original file rows (not the already-filtered staged rows),
-          // and bump `rev` so the review table actually re-renders with the new result.
           const restaged = stageFromCSVXLSX(pending.meta.headers, pending.meta.rows, newMapping, rules);
           markDuplicatesAgainstExisting(restaged, transactions);
           setPending({ meta: { ...pending.meta, mapping: newMapping }, staged: restaged, rev: (pending.rev || 0) + 1 });

@@ -51,9 +51,6 @@ export function DataProvider({ children }) {
 
   useEffect(() => { loadAll(); }, [loadAll]);
 
-  // Many updates below are applied to the screen immediately ("optimistic") and then
-  // saved. If the save fails, tell the user and reload from the server so the screen
-  // never shows changes that weren't actually saved.
   const saveOrRevert = useCallback(async (request) => {
     try {
       return await request();
@@ -64,7 +61,6 @@ export function DataProvider({ children }) {
     }
   }, [toast, loadAll]);
 
-  // ---- Transactions ----
   const refreshTransactions = useCallback(async () => {
     const tx = await api.get('/transactions');
     setTransactions(tx);
@@ -99,7 +95,6 @@ export function DataProvider({ children }) {
     await refreshImports();
   }, [refreshTransactions, refreshImports]);
 
-  // ---- Rules ----
   const addRule = useCallback(async (rule) => {
     const r = await api.post('/rules', rule);
     setRules(prev => [...prev, r]);
@@ -118,11 +113,6 @@ export function DataProvider({ children }) {
     setRules(rl);
   }, []);
 
-  // Correct one transaction's category, then — if it would actually help — offer to
-  // (a) apply the same category to this merchant's other existing transactions, and
-  // (b) remember it as a rule so future imports auto-categorize this merchant correctly.
-  // Uses a plain confirm() dialog to keep this a lightweight, synchronous "yes/no" prompt
-  // rather than a full modal, matching the app's existing confirm-dialog patterns.
   const changeCategoryWithMemory = useCallback(async (t, newCategory) => {
     await updateTransaction(t.id, { category: newCategory, confidence: 100 });
     const merchantKey = (t.merchant || t.description || '').trim();
@@ -146,7 +136,6 @@ export function DataProvider({ children }) {
     }
   }, [transactions, rules, updateTransaction, addRule]);
 
-  // ---- Categories ----
   const addCategory = useCallback(async (name) => {
     await api.post('/categories', { name });
     const cat = await api.get('/categories');
@@ -159,7 +148,6 @@ export function DataProvider({ children }) {
     await refreshTransactions();
   }, [refreshTransactions]);
 
-  // ---- Budgets ----
   const setCategoryBudget = useCallback(async (category, limit) => {
     setBudgets(prev => {
       const next = { ...prev };
@@ -177,7 +165,6 @@ export function DataProvider({ children }) {
     await saveOrRevert(() => api.put('/budgets/overall', { amount }));
   }, [saveOrRevert]);
 
-  // ---- Goals ----
   const addGoal = useCallback(async (goal) => {
     const g = await api.post('/goals', goal);
     setGoals(prev => [...prev, g]);
@@ -191,7 +178,6 @@ export function DataProvider({ children }) {
     await saveOrRevert(() => api.del(`/goals/${id}`));
   }, [saveOrRevert]);
 
-  // ---- Net worth ----
   const refreshNetWorth = useCallback(async () => {
     const nw = await api.get('/networth');
     setNetWorth(nw);
@@ -210,20 +196,16 @@ export function DataProvider({ children }) {
     await refreshNetWorth();
   }, [refreshNetWorth]);
 
-  // ---- Settings ----
   const updateSettings = useCallback(async (patch) => {
     setSettings(prev => ({ ...prev, ...patch }));
     await saveOrRevert(() => api.put('/settings', patch));
   }, [saveOrRevert]);
 
-  // ---- Danger zone ----
   const resetAllData = useCallback(async () => {
     await api.post('/backup/reset');
     await loadAll();
   }, [loadAll]);
 
-  // Restore a previously-exported backup JSON object. This replaces all current data
-  // for this account — the server handles it as one atomic operation (all-or-nothing).
   const restoreBackup = useCallback(async (backupData) => {
     const res = await api.post('/backup/restore', backupData);
     await loadAll();
